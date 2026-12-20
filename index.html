@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e1420">
 <link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
-<title>Eb Saxo</title>
+<title>Saxo</title>
 <style>
 :root{
   --bg:#0e1420; --bar:#172033; --panel:#1b2640; --line:#2c3a57;
@@ -35,6 +35,8 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 body.scroll #bar{background:rgba(23,32,51,.5);border-bottom-color:transparent;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 body.scroll #bar button{background:rgba(38,50,79,.65)}
 body.scroll.playing .speed,body.scroll.playing #bFs,body.scroll.playing #bOpt{opacity:0;pointer-events:none}
+body.scroll.playing #bar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+body.scroll.playing #bar button{pointer-events:auto}
 body.scroll #bar button.primary{background:rgba(227,192,122,.85)}
 #bar .grp{display:flex;align-items:center;gap:.35rem}
 #bar .grow{flex:1 1 8rem;min-width:0}
