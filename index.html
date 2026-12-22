@@ -1,3 +1,4 @@
+<!-- Lecteur de partitions de piano — version 1.1 — généré le 2026-12-22 à 07:29 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e1420">
 <link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
-<title>Eb Saxo</title>
+<title>Partitions de piano</title>
 <style>
 :root{
   --bg:#0e1420; --bar:#172033; --panel:#1b2640; --line:#2c3a57;
@@ -37,6 +38,9 @@ body.scroll #bar button{background:rgba(38,50,79,.65)}
 body.scroll.playing .speed,body.scroll.playing #bFs,body.scroll.playing #bOpt{opacity:0;pointer-events:none}
 body.scroll.playing #bar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
 body.scroll.playing #bar button{pointer-events:auto}
+body.mini #bar{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+body.mini #bar *{visibility:hidden}
+body.mini #bar #pageLbl{visibility:visible;pointer-events:auto;position:fixed;top:calc(.35rem + env(safe-area-inset-top,0px));right:.6rem;opacity:.6;background:rgba(23,32,51,.55)}
 body.scroll #bar button.primary{background:rgba(227,192,122,.85)}
 #bar .grp{display:flex;align-items:center;gap:.35rem}
 #bar .grow{flex:1 1 8rem;min-width:0}
@@ -65,11 +69,25 @@ body.scroll #stage{top:0;touch-action:auto}
 #home .sub{color:var(--mut);margin:0 0 1.25rem}
 #filter{width:100%;padding:.7rem .9rem;font:inherit;color:var(--fg);background:#121a2b;border:1px solid var(--line);border-radius:10px;margin-bottom:.75rem}
 #list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-#list li{border-bottom:1px solid var(--line)}
-#list button.item{width:100%;justify-content:space-between;text-align:left;background:transparent;border:0;border-radius:0;padding:.85rem .4rem;min-height:56px}
+#list li{border-bottom:1px solid var(--line);display:flex;align-items:center}
+#list button.item{flex:1;min-width:0;justify-content:space-between;text-align:left;background:transparent;border:0;border-radius:0;padding:.85rem .4rem;min-height:56px}
 #list button.item:hover{background:#17213a}
 #list .t{font-size:1.1rem}
 #list .m{color:var(--mut);font-size:.85rem;white-space:nowrap;margin-left:1rem}
+button.act{background:transparent;border:0;color:var(--mut);padding:.4rem;border-radius:10px}
+button.act:hover{color:var(--acc);background:#17213a}
+#list button.del:hover{color:#ff9a8a}
+.home-h{display:flex;align-items:center;gap:.6rem}
+.ver{font:400 .8rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--mut);letter-spacing:.04em;align-self:flex-end;margin-bottom:.55rem}
+#dlg{position:fixed;inset:0;z-index:70;background:rgba(6,9,16,.78);display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:1rem}
+#dlgBox{width:min(34rem,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem 1.25rem}
+#dlgBox h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.4rem;margin:0 0 .5rem;font-weight:600}
+#dlgBox .dtxt{white-space:pre-line;color:var(--mut);margin:.3rem 0 .6rem}
+.dfield{display:block;margin:.6rem 0}
+.dfield span{display:block;color:var(--mut);font-size:.85rem;margin-bottom:.2rem}
+.dfield input{width:100%;padding:.6rem .8rem;font:inherit;color:var(--fg);background:#121a2b;border:1px solid var(--line);border-radius:10px}
+button.danger{background:#7a2a2a;border-color:#a54545}
+button.danger:hover{background:#8f3333}
 #homeMsg{color:var(--mut);margin:1rem 0}
 #homeMsg.err{color:#ffb4a8}
 .home-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
@@ -95,6 +113,10 @@ body:not(.home) #home{display:none}
 .chk{display:flex;gap:.75rem;align-items:flex-start;padding:.45rem 0;cursor:pointer}
 .chk input{width:1.3rem;height:1.3rem;margin-top:.15rem;accent-color:var(--acc);flex:none}
 .chk small,.note{display:block;color:var(--mut);font-size:.85rem}
+.optrow{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.5rem}
+.inl-grp{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .9rem}
+.inl{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.inl input{width:1.2rem;height:1.2rem;accent-color:var(--acc)}
 .note{margin:.6rem 0 0}
 .rng{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.45rem 0}
 .rng input{flex:1 1 10rem;accent-color:var(--acc)}
@@ -122,20 +144,24 @@ body:not(.home) #home{display:none}
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></symbol>
   <symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-fsx" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
   <symbol id="i-opt" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></symbol>
 </svg>
 
 <!-- Accueil : liste des partitions -->
 <section id="home" aria-label="Choix de la partition">
   <div class="home-in">
-    <h1>Partitions</h1>
+    <h1 class="home-h">Partitions <small class="ver">v1.1</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button></h1>
+    <input id="upPick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
     <p class="sub">Choisissez une partition pour l’afficher sur le pupitre.</p>
     <input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden>
     <ul id="list"></ul>
     <p id="homeMsg">Chargement de la liste…</p>
     <div class="home-actions">
-      <button type="button" id="hFile">Ouvrir un PDF de cet appareil…</button>
-      <input id="filePick" type="file" accept="application/pdf,.pdf">
+      <button type="button" id="hFile">Ouvrir un fichier (PDF ou image) de cet appareil…</button>
+      <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp">
       <button type="button" id="hOpt"><svg class="i"><use href="#i-opt"/></svg>Options</button>
     </div>
   </div>
@@ -150,7 +176,7 @@ body:not(.home) #home{display:none}
     <button type="button" id="bPrev"><svg class="i"><use href="#i-prev"/></svg></button>
     <button type="button" id="bPlay" class="primary"><svg class="i"><use id="playUse" href="#i-play"/></svg></button>
     <button type="button" id="bNext"><svg class="i"><use href="#i-next"/></svg></button>
-    <span id="pageLbl" aria-live="polite"></span>
+    <button type="button" id="pageLbl" title="Masquer ou afficher les commandes" aria-live="polite"></button>
   </div>
   <label class="speed">Vitesse
     <input type="range" id="speed" min="1" max="20" step="1">
@@ -175,6 +201,7 @@ body:not(.home) #home{display:none}
   <div id="loadBar"><i></i></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="dlg" hidden role="dialog" aria-modal="true"><div id="dlgBox"></div></div>
 
 <!-- Options -->
 <div id="opt" hidden role="dialog" aria-modal="true" aria-labelledby="optTitle">
@@ -183,12 +210,16 @@ body:not(.home) #home{display:none}
 
     <fieldset>
       <legend>Affichage</legend>
-      <label class="chk"><input type="checkbox" id="oBook">
-        <span>Mode livre (en paysage)<small>La première page reste seule, puis les pages 2 et 3, 4 et 5… sont placées en vis-à-vis, comme dans la partition imprimée.</small></span></label>
+      <div class="optrow">
+        <label class="chk"><input type="checkbox" id="oBook"><span>Mode livre (en paysage)</span></label>
+        <div class="inl-grp" role="radiogroup" aria-label="Pages affichées en paysage"><span>Pages en paysage :</span>
+          <label class="inl"><input type="radio" name="oPages" value="1"> 1 page</label>
+          <label class="inl"><input type="radio" name="oPages" value="2"> 2 pages</label></div>
+      </div>
       <label class="chk"><input type="checkbox" id="oScroll">
-        <span>Défilement vertical (en portrait)<small>Au lieu de tourner les pages, la partition défile en continu à la vitesse du curseur. Les commandes restent alors affichées en haut, en semi-transparence.</small></span></label>
+        <span>Défilement vertical (en portrait)</span></label>
       <label class="chk"><input type="checkbox" id="oCrop">
-        <span>Supprimer les marges automatiquement<small>Les marges sont mesurées séparément pour les pages paires (gauche) et impaires (droite).</small></span></label>
+        <span>Supprimer les marges automatiquement</span></label>
       <label class="rng"><span>Marge conservée autour de la musique</span>
         <input type="range" id="oSafety" min="0" max="4" step="0.1"><output id="oSafetyV"></output></label>
       <div class="btns"><button type="button" id="oRescan">Recalculer les marges de cette partition</button></div>
@@ -198,7 +229,7 @@ body:not(.home) #home{display:none}
       <legend>Touches du clavier</legend>
       <div id="keyRows"></div>
       <div class="btns"><button type="button" id="keysReset">Rétablir les touches par défaut</button></div>
-      <p class="note">Pour changer une touche, cliquez sur son bouton puis appuyez sur la nouvelle touche (Échap annule). Les flèches gauche et droite tournent aussi les pages.</p>
+      <p class="note">Les flèches gauche et droite tournent aussi les pages.</p>
     </fieldset>
 
     <fieldset>
@@ -222,6 +253,7 @@ const DEFAULTS = {
   keys: { play:' ', first:'Enter', next:'PageDown', prev:'PageUp', faster:'ArrowUp', slower:'ArrowDown', fullscreen:'f' },
   scroll: false,   // défilement vertical en portrait
   book: false,     // mode livre en paysage
+  pages: 2,        // pages affichées en paysage : 1 ou 2
   crop: true,      // rognage automatique
   safety: 0.7,     // marge conservée, en % de la largeur / hauteur
   speed: 8         // 1..20
@@ -281,6 +313,8 @@ const pdfReady = (async () => {
    ===================================================================== */
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), pagesEl = $('#pages'), sc = $('#scroller'), bar = $('#bar');
+const DOC_RE = /\.(pdf|jpe?g|png|webp)$/i, IMG_RE = /\.(jpe?g|png|webp)$/i;
+const mimeOf = f => /\.png$/i.test(f) ? 'image/png' : /\.webp$/i.test(f) ? 'image/webp' : /\.jpe?g$/i.test(f) ? 'image/jpeg' : 'application/pdf';
 const GAP = 2, DETECT_W = 700, ALGO = 'v2', SAMPLES = 60;
 const fmtSec = s => (s < 10 ? s.toFixed(1) : String(Math.round(s))).replace('.', ',');
 const yieldUI = () => new Promise(r => setTimeout(r, 0));
@@ -295,7 +329,9 @@ function toast(msg, ms = 1600) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms);
 }
+let quiet = false;     // pas d'écran de chargement quand on passe d'un fichier à l'autre
 function showLoading(txt, frac) {
+  if (quiet) return;
   $('#loading').hidden = false; $('#loadTxt').textContent = txt;
   $('#loadBar i').style.width = Math.round(clamp(frac || 0, 0, 1) * 100) + '%';
 }
@@ -318,7 +354,7 @@ const S = {
   landscape:false, scroll:false,
   ctrl:true,            // commandes visibles ?
   playing:false, elapsed:0, last:0, raf:0, pos:0,
-  token:0, gen:0, tops:[], io:null, scrollTick:0, wake:null
+  mini:false, token:0, gen:0, tops:[], io:null, scrollTick:0, wake:null
 };
 
 /* =====================================================================
@@ -326,8 +362,8 @@ const S = {
    ===================================================================== */
 //<detectBox>
 // img : ImageData (RGBA) d'une page rendue à faible résolution. Renvoie les marges en fractions {l,t,r,b}.
-function detectBox(img, w, h) {
-  const d = img.data, TH = 170, B = 6, MINPX = 3, R = 3, K = 8;
+function detectBox(img, w, h, thr) {
+  const d = img.data, TH = thr || 170, B = 6, MINPX = 3, R = 3, K = 8;
   const dark = new Uint8Array(w * h);
   const cf = new Float32Array(w), rf = new Float32Array(h);
   for (let y = 0, i = 0; y < h; y++) {
@@ -381,6 +417,17 @@ function detectBox(img, w, h) {
 }
 //</detectBox>
 
+//<paper>
+// Seuil d'encre pour une image (photo ou scan : le papier n'est pas forcément blanc)
+function paperThreshold(img) {
+  const d = img.data, hist = new Uint32Array(256); let n = 0;
+  for (let i = 0; i < d.length; i += 16) { hist[(d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0]++; n++; }
+  let a = 0, p = 0;
+  for (; p < 256; p++) { a += hist[p]; if (a >= n * 0.8) break; }
+  return Math.max(90, Math.min(200, Math.round(Math.min(p, 255) * 0.67)));
+}
+//</paper>
+
 async function getPageObj(p) {
   if (!S.pages[p]) {
     const pg = await withTimeout(S.doc.getPage(p), 20000, 'lecture de la page ' + p);
@@ -402,7 +449,8 @@ async function measure(p) {
     const rt = page.render({ canvasContext: ctx, viewport: vp });
     try { await withTimeout(rt.promise, 12000, 'analyse de la page ' + p); }
     catch (e) { try { rt.cancel(); } catch (_) {} throw e; }
-    const box = detectBox(ctx.getImageData(0, 0, w, h), w, h);
+    const px = ctx.getImageData(0, 0, w, h);
+    const box = detectBox(px, w, h, S.kind === 'img' ? paperThreshold(px) : undefined);
     c.width = 0;
     return box;
   } catch (e) { return null; }
@@ -505,7 +553,7 @@ async function getCanvas(p, w, h, valid) {
    Pages (mode "pages tournantes")
    ===================================================================== */
 function getSpread(p) {
-  if (!S.landscape) return [p];
+  if (!S.landscape || settings.pages === 1) return [p];
   let a;
   if (settings.book) a = p === 1 ? 1 : (p % 2 === 0 ? p : p - 1);
   else a = p % 2 ? p : p - 1;
@@ -602,15 +650,15 @@ sc.addEventListener('scroll', () => {
    ===================================================================== */
 function measureBar() { document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
 function applyCtrl() {
-  bar.classList.toggle('hide', !S.ctrl);
-  const top = (S.ctrl && !S.scroll) ? bar.offsetHeight : 0;
+  bar.classList.toggle('hide', !S.ctrl && !S.mini);
+  const top = (S.ctrl && !S.scroll && !S.mini) ? bar.offsetHeight : 0;
   document.documentElement.style.setProperty('--top', top + 'px');
 }
 function relayout() {
   if (!S.doc) return;
   S.landscape = window.innerWidth > window.innerHeight;
   const wasScroll = S.scroll;
-  S.scroll = settings.scroll && !S.landscape;
+  S.scroll = settings.scroll && !S.landscape && S.n > 1;
   document.body.classList.toggle('scroll', S.scroll);
   if (S.scroll) S.ctrl = true;
   measureBar(); applyCtrl();
@@ -659,6 +707,8 @@ function goTo(p) {
   showPages(); updateUI(); saveHash();
 }
 function stepPage(dir) {
+  if (!S.doc) return false;
+  if (!S.scroll && S.n === 1) return goFile(dir);   // une seule page : on passe au fichier suivant / précédent
   if (S.scroll) {
     const max = sc.scrollHeight - sc.clientHeight;
     const t = clamp(sc.scrollTop + dir * sc.clientHeight * 0.85, 0, max);
@@ -679,12 +729,37 @@ function stepPage(dir) {
   return true;
 }
 function goFirst() {
+  if (!S.doc) return;
   if (S.scroll) { sc.scrollTop = 0; S.pos = 0; }
+  else if (S.n === 1) { if (S.start && S.start.fichier !== S.hashKey) openEntry(S.start, true); }   // retour au fichier choisi au départ
   else goTo(1);
 }
+// Une seule page (image) : page suivante / précédente = fichier suivant / précédent de la liste
+function goFile(dir) {
+  const i = LIST.findIndex(x => x.fichier === S.hashKey), j = i + dir;
+  if (i < 0) { if (dir > 0) stopPlaying(); toast('Pas d’autre fichier dans la liste.'); return false; }
+  if (j < 0 || j >= LIST.length) { if (dir > 0) stopPlaying(); toast(dir > 0 ? 'Dernier fichier de la liste.' : 'Premier fichier de la liste.'); return false; }
+  openEntry(LIST[j], true);
+  return true;
+}
+function openEntry(x, keep) {
+  const l = LOCALDATA.get(x.fichier), was = S.playing;
+  S.cur = 1;
+  openDoc(l ? { data: l } : { url: 'Partitions/' + encPath(x.fichier) }, x.titre, x.fichier, keep ? { keep: true } : undefined)
+    .then(() => { if (keep && was && S.doc) startPlaying(); });   // la lecture automatique continue d'un fichier à l'autre
+}
 function showCtrl() {
-  if (!S.doc || S.ctrl) return;
+  if (!S.doc) return;
+  if (S.mini) { setMini(false); return; }
+  if (S.ctrl) return;
   S.ctrl = true; applyCtrl(); relayout();
+}
+// Mode minimal : seul le numéro de page reste affiché, en semi-transparence
+function setMini(v) {
+  S.mini = v; if (!v) S.ctrl = true;
+  document.body.classList.toggle('mini', v);
+  applyCtrl();
+  if (!S.scroll) relayout();      // en défilement, rien ne change de taille : on ne touche pas à la position
 }
 
 /* ---- Vitesse ---- */
@@ -838,10 +913,10 @@ stage.addEventListener('pointerdown', e => {
   edge = (e.pointerType !== 'mouse' && e.clientY < 60) ? { y: e.clientY } : null;
 });
 stage.addEventListener('pointermove', e => {      // tablette : glisser du haut vers le bas
-  if (edge && !S.ctrl && e.clientY - edge.y > 40) { edge = null; down = null; showCtrl(); }
+  if (edge && !S.ctrl && !S.mini && e.clientY - edge.y > 40) { edge = null; down = null; showCtrl(); }
 });
 document.addEventListener('pointermove', e => {   // PC : souris tout en haut de l'écran
-  if (S.doc && !S.ctrl && e.pointerType === 'mouse' && e.clientY <= 3) showCtrl();
+  if (S.doc && !S.ctrl && !S.mini && e.pointerType === 'mouse' && e.clientY <= 3) showCtrl();
 });
 stage.addEventListener('pointercancel', () => { down = null; });
 stage.addEventListener('pointerup', e => {
@@ -880,6 +955,7 @@ $('#bFirst').onclick = goFirst;
 $('#bPrev').onclick = () => stepPage(-1);
 $('#bNext').onclick = () => stepPage(1);
 $('#bPlay').onclick = togglePlay;
+$('#pageLbl').onclick = () => setMini(!S.mini);
 $('#bFs').onclick = toggleFullscreen;
 $('#bOpt').onclick = openOptions;
 $('#speed').addEventListener('input', e => { settings.speed = +e.target.value; saveSettings(); $('#speedLbl').textContent = speedText(); });
@@ -902,6 +978,7 @@ function buildKeyRows() {
 }
 function syncOptions() {
   $('#oBook').checked = settings.book;
+  document.querySelectorAll('input[name=oPages]').forEach(r => { r.checked = (+r.value === settings.pages); });
   $('#oScroll').checked = settings.scroll;
   $('#oCrop').checked = settings.crop;
   $('#oSafety').value = settings.safety;
@@ -915,6 +992,7 @@ $('#hOpt').onclick = openOptions;
 $('#optClose').onclick = closeOptions;
 $('#opt').addEventListener('pointerdown', e => { if (e.target === $('#opt')) closeOptions(); });
 $('#oBook').onchange = e => { settings.book = e.target.checked; saveSettings(); };
+document.querySelectorAll('input[name=oPages]').forEach(r => { r.onchange = () => { if (r.checked) { settings.pages = +r.value; saveSettings(); } }; });
 $('#oScroll').onchange = e => { settings.scroll = e.target.checked; saveSettings(); };
 $('#oCrop').onchange = e => { settings.crop = e.target.checked; saveSettings(); syncOptions(); };
 $('#oSafety').oninput = e => { settings.safety = +e.target.value; saveSettings(); $('#oSafetyV').textContent = settings.safety.toFixed(1).replace('.', ',') + ' %'; };
@@ -951,13 +1029,38 @@ async function fetchPdf(url) {
     return out;
   } finally { clearTimeout(t); }
 }
-async function openDoc(src, name, hashKey) {
-  await closeDoc(false);
+// Document « image » : une seule page, avec la même interface que PDF.js pour le rendu et l'analyse des marges
+async function loadBitmap(data, fname) {
+  const blob = new Blob([data], { type: mimeOf(fname) });
+  try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
+  catch (e) { return await createImageBitmap(blob); }
+}
+function makeImageDoc(bmp, fp) {
+  const page = {
+    getViewport: ({ scale }) => ({ width: bmp.width * scale, height: bmp.height * scale, scale }),
+    render: ({ canvasContext: ctx, viewport: vp, transform }) => {
+      const t = transform || [1, 0, 0, 1, 0, 0];
+      ctx.save(); ctx.setTransform(t[0], t[1], t[2], t[3], t[4], t[5]);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bmp, 0, 0, vp.width, vp.height);
+      ctx.restore();
+      return { promise: Promise.resolve(), cancel() {} };
+    }
+  };
+  return { numPages: 1, fingerprints: [fp], getPage: async () => page, destroy: async () => { try { bmp.close(); } catch (e) {} } };
+}
+
+async function openDoc(src, name, hashKey, opts) {
+  const keep = !!(opts && opts.keep), prevCtrl = S.ctrl, prevMini = S.mini;
+  quiet = keep;
+  await closeDoc(false, keep);
   const seq = ++openSeq;
   showLoading('Chargement de la partition…', 0);
+  const fname = src.fname || hashKey || src.url || '';
+  const img = IMG_RE.test(fname);
   let task = null;
   try {
-    if (!(await pdfReady)) throw new Error('La bibliothèque PDF.js n’a pas pu être chargée (connexion Internet requise, ou fichiers dans le dossier lib/).');
+    if (!img && !(await pdfReady)) throw new Error('La bibliothèque PDF.js n’a pas pu être chargée (connexion Internet requise, ou fichiers dans le dossier lib/).');
     const data = src.data || await fetchPdf(src.url);
     let lastErr = null;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -968,8 +1071,12 @@ async function openDoc(src, name, hashKey) {
           try { if (task) await task.destroy(); } catch (_) {}
           S.doc = null; S.pages = []; S.info = []; S.margins = [];
         }
-        task = pdfjsLib.getDocument({ data: data.slice(0) });   // copie : PDF.js vide le tampon transmis
-        S.doc = await withTimeout(task.promise, 30000, 'ouverture du PDF');
+        if (img) S.doc = makeImageDoc(await loadBitmap(data, fname), fname + ':' + data.length);
+        else {
+          task = pdfjsLib.getDocument({ data: data.slice(0) });   // copie : PDF.js vide le tampon transmis
+          S.doc = await withTimeout(task.promise, 30000, 'ouverture du PDF');
+        }
+        S.kind = img ? 'img' : 'pdf';
         S.n = S.doc.numPages; S.name = name; S.hashKey = hashKey || '';
         await analyse(false);
         lastErr = null; break;
@@ -979,21 +1086,28 @@ async function openDoc(src, name, hashKey) {
     if (seq !== openSeq) return;
     computeCrop();
     document.body.classList.remove('home');
-    S.ctrl = true; S.cur = clamp(S.cur, 1, S.n);
+    S.ctrl = keep ? prevCtrl : true;
+    if (keep) { S.mini = prevMini; document.body.classList.toggle('mini', prevMini); }
+    S.cur = clamp(S.cur, 1, S.n);
+    quiet = false;
     hideLoading(); relayout(); saveHash(); requestWake();
   } catch (err) {
     if (seq !== openSeq) return;
     console.error(err);
+    quiet = false;
+    S.mini = false; document.body.classList.remove('mini'); pagesEl.replaceChildren(); sc.replaceChildren();
     S.doc = null; hideLoading(); showHome();
     const m = $('#homeMsg'); m.className = 'err';
     m.textContent = 'Impossible d’ouvrir cette partition : ' + (err && err.message ? err.message : err);
   }
 }
-async function closeDoc(goHome) {
+async function closeDoc(goHome, keepView) {
   stopPlaying(); releaseWake();
+  if (!keepView) { S.mini = false; document.body.classList.remove('mini'); }
   S.token++; S.gen++;
   if (S.io) { S.io.disconnect(); S.io = null; }
-  pagesEl.replaceChildren(); sc.replaceChildren(); clearCache();
+  if (!keepView) { pagesEl.replaceChildren(); sc.replaceChildren(); }
+  clearCache();
   if (S.doc) { try { await S.doc.destroy(); } catch (e) {} }
   S.doc = null; S.pages = []; S.info = []; S.margins = []; S.crop = null; S.hashKey = '';
   if (goHome) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} showHome(); }
@@ -1010,7 +1124,7 @@ function normEntry(o) {
   if (!o || typeof o !== 'object') return null;
   const f = o.fichier || o.file || o.path || o.nom || o.name;
   if (!f) return null;
-  const base = f.split('/').pop().replace(/\.pdf$/i, '');
+  const base = f.split('/').pop().replace(DOC_RE, '');
   return { fichier: f, titre: o.titre || o.title || base, taille: +o.taille || +o.size || 0, dossier: f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '' };
 }
 const fmtSize = b => b ? (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(b / 1024)) + ' Ko') : '';
@@ -1023,8 +1137,14 @@ function renderList() {
     const t = document.createElement('span'); t.className = 't'; t.textContent = x.titre;
     const m = document.createElement('span'); m.className = 'm'; m.textContent = [x.dossier, fmtSize(x.taille)].filter(Boolean).join(' · ');
     b.append(t, m);
-    b.onclick = () => { S.cur = 1; openDoc({ url: 'Partitions/' + encPath(x.fichier) }, x.titre, x.fichier); };
-    li.append(b); ul.append(li);
+    b.onclick = () => { S.start = x; openEntry(x, false); };
+    const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'act';
+    dl.title = 'Télécharger cette partition'; dl.setAttribute('aria-label', 'Télécharger ' + x.titre);
+    dl.innerHTML = '<svg class="i"><use href="#i-down"/></svg>'; dl.onclick = () => downloadPdf(x);
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'act del';
+    del.title = 'Effacer cette partition du dépôt'; del.setAttribute('aria-label', 'Effacer ' + x.titre);
+    del.innerHTML = '<svg class="i"><use href="#i-trash"/></svg>'; del.onclick = () => deletePdf(x);
+    li.append(b, dl, del); ul.append(li);
   }
   const msg = $('#homeMsg');
   if (LIST.length && !items.length) { msg.className = ''; msg.textContent = 'Aucune partition ne correspond à la recherche.'; }
@@ -1051,17 +1171,227 @@ $('#hFile').onclick = () => $('#filePick').click();
 $('#filePick').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  S.cur = 1;
-  openDoc({ data: new Uint8Array(await f.arrayBuffer()) }, f.name.replace(/\.pdf$/i, ''), '');
+  S.cur = 1; S.start = null;
+  openDoc({ data: new Uint8Array(await f.arrayBuffer()), fname: f.name }, f.name.replace(DOC_RE, ''), '');
 };
+
+/* =====================================================================
+   Envoi, téléchargement et suppression de partitions (API GitHub)
+   ===================================================================== */
+const DKEY = 'partitions.depot.v1';
+let DEPOT = { repo: '', token: '' };
+try { Object.assign(DEPOT, JSON.parse(localStorage.getItem(DKEY) || '{}')); } catch (e) {}
+const saveDepot = () => { try { localStorage.setItem(DKEY, JSON.stringify(DEPOT)); } catch (e) {} };
+const LOCALDATA = new Map();     // PDF envoyés pendant cette session (le site met 1 à 2 minutes à se mettre à jour)
+
+function guessRepo() {
+  const h = location.hostname;
+  if (!h.endsWith('.github.io')) return '';
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return h.split('.')[0] + '/' + (seg && !/\.html?$/i.test(seg) ? seg : h);
+}
+
+// Fenêtre de dialogue : renvoie { button, values } ; button vaut null si annulé
+function dialog({ title, text, fields = [], buttons }) {
+  return new Promise(res => {
+    const root = $('#dlg'), box = $('#dlgBox'), inputs = {};
+    box.replaceChildren();
+    const h = document.createElement('h2'); h.textContent = title; box.append(h);
+    if (text) { const p = document.createElement('p'); p.className = 'dtxt'; p.textContent = text; box.append(p); }
+    for (const f of fields) {
+      const l = document.createElement('label'); l.className = 'dfield';
+      const sp = document.createElement('span'); sp.textContent = f.label;
+      const i = document.createElement('input'); i.type = f.type || 'text'; i.value = f.value || ''; i.autocomplete = 'off';
+      if (f.placeholder) i.placeholder = f.placeholder;
+      inputs[f.id] = i; l.append(sp, i); box.append(l);
+    }
+    const row = document.createElement('div'); row.className = 'btns';
+    const done = v => {
+      root.hidden = true; root.onkeydown = null;
+      const values = {}; for (const k in inputs) values[k] = inputs[k].value;
+      res({ button: v, values });
+    };
+    for (const b of buttons) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = b.label;
+      if (b.primary) bt.classList.add('primary'); if (b.danger) bt.classList.add('danger');
+      bt.onclick = () => done(b.value); row.append(bt);
+    }
+    box.append(row);
+    root.onkeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); done(null); }
+      else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const p = buttons.find(b => b.primary); if (p) done(p.value); }
+    };
+    root.hidden = false;
+    (box.querySelector('input') || box.querySelector('button.primary') || box.querySelector('button')).focus();
+  });
+}
+
+// Demande le dépôt et le jeton la première fois ; ils sont ensuite gardés dans ce navigateur
+async function ensureDepot() {
+  if (DEPOT.token && DEPOT.repo) return true;
+  const r = await dialog({
+    title: 'Accès au dépôt GitHub',
+    text: 'Pour envoyer ou effacer des partitions, le site a besoin d’un jeton GitHub limité à ce dépôt, avec la permission « Contents » en lecture et écriture (GitHub → Settings → Developer settings → Fine-grained tokens).\nLe jeton est conservé uniquement dans ce navigateur.',
+    fields: [
+      { id: 'repo', label: 'Dépôt (propriétaire/nom)', value: DEPOT.repo || guessRepo(), placeholder: 'moncompte/mondepot' },
+      { id: 'token', label: 'Jeton d’accès (token)', type: 'password', value: DEPOT.token || '' }
+    ],
+    buttons: [{ label: 'Enregistrer', value: 'ok', primary: true }, { label: 'Annuler', value: null }]
+  });
+  if (!r.button) return false;
+  const repo = r.values.repo.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
+  const token = r.values.token.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { toast('Dépôt ou jeton invalide.', 3000); return false; }
+  DEPOT = { repo, token }; saveDepot();
+  return true;
+}
+
+async function gh(method, path, body) {
+  const r = await fetch('https://api.github.com' + path, {
+    method,
+    headers: Object.assign({ 'Authorization': 'Bearer ' + DEPOT.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      body ? { 'Content-Type': 'application/json' } : {}),
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error((j && j.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+const getBranch = async () => (await gh('GET', '/repos/' + DEPOT.repo)).default_branch;
+async function listDir(dir, branch) {
+  try {
+    const j = await gh('GET', `/repos/${DEPOT.repo}/contents/${encPath(dir)}?ref=${encodeURIComponent(branch)}`);
+    return Array.isArray(j) ? j : [];
+  } catch (e) { if (e.status === 404) return []; throw e; }
+}
+const contentsPath = f => `/repos/${DEPOT.repo}/contents/Partitions/${encPath(f)}`;
+function toB64(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function apiError(e) {
+  let m;
+  if (e.status === 401) { DEPOT.token = ''; saveDepot(); m = 'Jeton refusé ou expiré : il a été oublié. Réessayez avec un nouveau jeton.'; }
+  else if (e.status === 403) m = 'Accès refusé : le jeton doit avoir la permission « Contents » en lecture et écriture sur ce dépôt (ou la limite d’appels GitHub est atteinte).';
+  else if (e.status === 404) { DEPOT.repo = ''; saveDepot(); m = 'Dépôt introuvable : vérifiez le nom (propriétaire/nom) et que le jeton a accès à ce dépôt. Il vous sera redemandé.'; }
+  else if (e.status === 409 || e.status === 422) m = 'GitHub a refusé l’opération (' + e.message + '). Réessayez.';
+  else m = 'Échec : ' + (e && e.message ? e.message : e);
+  const h = $('#homeMsg'); h.className = 'err'; h.textContent = m; toast(m, 6000);
+}
+function homeInfo(txt) { const h = $('#homeMsg'); h.className = ''; h.textContent = txt; }
+
+// ---- Envoi d'une nouvelle partition
+$('#hUp').onclick = async () => { if (await ensureDepot()) $('#upPick').click(); };
+$('#upPick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await uploadFile(f); };
+async function uploadFile(file) {
+  try {
+    if (!DOC_RE.test(file.name)) { toast('Choisissez un fichier PDF, JPG, PNG ou WEBP.', 3000); return; }
+    showLoading('Vérification du dépôt…', 0.05);
+    const branch = await getBranch();
+    let name = file.name.replace(/[\\/]/g, '_'), sha = null;
+    const entries = await listDir('Partitions', branch);
+    for (;;) {
+      const ex = entries.find(en => en.type === 'file' && en.name === name);
+      if (!ex) { sha = null; break; }
+      hideLoading();
+      const r = await dialog({
+        title: 'Ce fichier existe déjà',
+        text: `Un fichier « ${name} » est déjà présent dans le dépôt.`,
+        buttons: [{ label: 'Remplacer le fichier en ligne', value: 'replace', primary: true }, { label: 'Changer le nom', value: 'rename' }, { label: 'Annuler', value: null }]
+      });
+      if (!r.button) return;
+      if (r.button === 'replace') { sha = ex.sha; break; }
+      const r2 = await dialog({
+        title: 'Nouveau nom',
+        fields: [{ id: 'n', label: 'Nom du fichier', value: name.replace(/(\.[^.]+)$/, ' (2)$1') }],
+        buttons: [{ label: 'Utiliser ce nom', value: 'ok', primary: true }, { label: 'Annuler', value: null }]
+      });
+      if (!r2.button) return;
+      let n = r2.values.n.trim().replace(/[\\/]/g, '_');
+      if (!n) continue;
+      if (!DOC_RE.test(n)) n += (name.match(/\.[^.]+$/) || ['.pdf'])[0];
+      name = n;
+      showLoading('Vérification du dépôt…', 0.05);
+    }
+    showLoading('Envoi en cours…', 0.3);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    await gh('PUT', contentsPath(name), Object.assign(
+      { message: (sha ? 'Remplacement' : 'Ajout') + ' de la partition ' + name, content: toB64(bytes), branch },
+      sha ? { sha } : {}));
+    hideLoading();
+    LOCALDATA.set(name, bytes);
+    const entry = { fichier: name, titre: name.replace(DOC_RE, ''), taille: bytes.length, dossier: '' };
+    const i = LIST.findIndex(x => x.fichier === name);
+    if (i >= 0) LIST[i] = entry; else LIST.push(entry);
+    LIST.sort((a, b) => a.titre.localeCompare(b.titre, 'fr', { numeric: true, sensitivity: 'base' }));
+    $('#filter').hidden = LIST.length < 8;
+    renderList();
+    homeInfo(`« ${name} » est envoyée. La liste en ligne sera à jour dans 1 à 2 minutes (le temps que GitHub republie le site).`);
+  } catch (e) { hideLoading(); apiError(e); }
+}
+
+// ---- Téléchargement (depuis le site, sans jeton ; à défaut via l'API si un jeton est enregistré)
+async function downloadPdf(x) {
+  try {
+    let blob;
+    const local = LOCALDATA.get(x.fichier);
+    if (local) blob = new Blob([local], { type: mimeOf(x.fichier) });
+    else {
+      let r = await fetch('Partitions/' + encPath(x.fichier));
+      if (!r.ok && DEPOT.token && DEPOT.repo) {
+        r = await fetch('https://api.github.com' + contentsPath(x.fichier), { headers: { 'Authorization': 'Bearer ' + DEPOT.token, 'Accept': 'application/vnd.github.raw' } });
+      }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      blob = new Blob([await r.blob()], { type: mimeOf(x.fichier) });
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = x.fichier.split('/').pop();
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  } catch (e) { const h = $('#homeMsg'); h.className = 'err'; h.textContent = 'Téléchargement impossible : ' + e.message; toast('Téléchargement impossible.', 3000); }
+}
+
+// ---- Suppression du dépôt
+async function deletePdf(x) {
+  if (!(await ensureDepot())) return;
+  const r = await dialog({
+    title: 'Effacer cette partition ?',
+    text: `« ${x.fichier} » sera supprimée du dépôt GitHub, donc du site.\nElle restera récupérable dans l’historique git du dépôt.`,
+    buttons: [{ label: 'Effacer', value: 'del', danger: true }, { label: 'Annuler', value: null, primary: true }]
+  });
+  if (!r.button) return;
+  try {
+    showLoading('Suppression en cours…', 0.3);
+    const branch = await getBranch();
+    const dir = 'Partitions' + (x.dossier ? '/' + x.dossier : '');
+    const ex = (await listDir(dir, branch)).find(en => en.type === 'file' && en.name === x.fichier.split('/').pop());
+    if (!ex) throw Object.assign(new Error('ce fichier n’est plus dans le dépôt'), { status: 410 });
+    await gh('DELETE', contentsPath(x.fichier), { message: 'Suppression de la partition ' + x.fichier, sha: ex.sha, branch });
+    hideLoading();
+    LIST = LIST.filter(y => y.fichier !== x.fichier); LOCALDATA.delete(x.fichier);
+    $('#filter').hidden = LIST.length < 8;
+    renderList();
+    homeInfo(LIST.length ? `« ${x.titre} » est effacée. La liste en ligne sera à jour dans 1 à 2 minutes.` : 'Aucune partition dans le dossier Partitions pour le moment.');
+  } catch (e) { hideLoading(); apiError(e); }
+}
 
 /* =====================================================================
    Démarrage
    ===================================================================== */
+// Titre = nom du dépôt, lu dans l'adresse compte.github.io/nom-du-depot
+function siteTitle() {
+  const h = location.hostname;
+  if (!h.endsWith('.github.io')) return 'Partitions';
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  if (!seg || /\.html?$/i.test(seg)) return h;
+  try { return decodeURIComponent(seg); } catch (e) { return seg; }
+}
+{ const t = siteTitle(); document.title = t; const h1 = $('#home h1'); if (h1 && h1.firstChild) h1.firstChild.nodeValue = t + ' '; }
 syncOptions(); updateUI();
 (async () => {
   const h = new URLSearchParams(location.hash.slice(1)), f = h.get('f');
-  if (f) { S.cur = parseInt(h.get('p'), 10) || 1; openDoc({ url: 'Partitions/' + encPath(f) }, f.split('/').pop().replace(/\.pdf$/i, ''), f); }
+  if (f) { S.cur = parseInt(h.get('p'), 10) || 1; S.start = normEntry(f); openDoc({ url: 'Partitions/' + encPath(f) }, f.split('/').pop().replace(DOC_RE, ''), f); }
   await loadIndex();
 })();
 
