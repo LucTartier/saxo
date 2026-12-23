@@ -1,4 +1,4 @@
-<!-- Lecteur de partitions de piano — version 1.4 — généré le 2026-12-23 à 10:32 UTC -->
+<!-- Lecteur de partitions de piano — version 1.5 — généré le 2026-12-23 à 13:14 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -85,6 +85,9 @@ button.mk:hover{background:#26324f}
 button.mk.l0{font-weight:600;color:var(--acc)}
 button.mk.cur{background:#2b3a5e}
 button.mk:disabled{opacity:.5;cursor:default}
+#mkList.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));gap:.4rem}
+button.pgn{justify-content:center;min-height:44px;padding:.35rem;background:#26324f;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+button.pgn.cur{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);font-weight:600}
 button.mk .pg{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
 #filter{width:100%;padding:.7rem .9rem;font:inherit;color:var(--fg);background:#121a2b;border:1px solid var(--line);border-radius:10px;margin-bottom:.75rem}
 #list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -173,7 +176,7 @@ body:not(.home) #home{display:none}
 <!-- Accueil : liste des partitions -->
 <section id="home" aria-label="Choix de la partition">
   <div class="home-in">
-    <h1 class="home-h">Partitions <small class="ver">v1.4</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
+    <h1 class="home-h">Partitions <small class="ver">v1.5</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
       <button type="button" id="hFile" class="act" title="Ouvrir un fichier de cet appareil…" aria-label="Ouvrir un fichier de cet appareil"><svg class="i"><use href="#i-folder"/></svg></button>
       <button type="button" id="hOpt" class="act" title="Options" aria-label="Options"><svg class="i"><use href="#i-opt"/></svg></button></h1>
     <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
@@ -188,7 +191,7 @@ body:not(.home) #home{display:none}
 <!-- Barre de commandes -->
 <header id="bar" role="toolbar" aria-label="Commandes">
   <div class="split">
-    <button type="button" id="bMarks" title="Signets du PDF" aria-label="Signets du PDF" disabled><svg class="i"><use href="#i-list"/></svg></button>
+    <button type="button" id="bMarks" title="Signets du PDF ou pages" aria-label="Signets du PDF ou pages" disabled><svg class="i"><use href="#i-list"/></svg></button>
     <button type="button" id="bLib" title="Choisir une autre partition"><span class="lbl">Partitions</span></button>
   </div>
   <span id="title" class="grow"></span>
@@ -711,9 +714,10 @@ function updateUI() {
   else if (S.scroll) lbl = `${S.cur} / ${S.n}`;
   else { const sp = getSpread(S.cur); lbl = (sp.length > 1 ? `${sp[0]}-${sp[1]}` : sp[0]) + ` / ${S.n}`; }
   $('#pageLbl').textContent = lbl;
-  const hasMarks = !!(S.doc && S.outline && S.outline.length);
-  $('#bMarks').disabled = !hasMarks;
-  $('#bMarks').title = hasMarks ? 'Signets du PDF : choisir une chanson ou un chapitre' : 'Ce document n’a pas de signets';
+  const hasMarks = !!(S.doc && S.outline && S.outline.length), canJump = !!(S.doc && S.n > 1);
+  $('#bMarks').disabled = !canJump;     // signets s'il y en a, sinon liste des pages
+  const mt = hasMarks ? 'Signets du PDF : choisir une chanson ou un chapitre' : canJump ? 'Aller directement à une page' : 'Document d’une seule page';
+  $('#bMarks').title = mt; $('#bMarks').setAttribute('aria-label', mt);
   document.body.classList.toggle('playing', S.playing);
   $('#playUse').setAttribute('href', S.playing ? '#i-pause' : '#i-play');
   $('#speed').value = settings.speed;
@@ -805,11 +809,28 @@ async function marksFlat() {
   return (S.marks = out);
 }
 const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function openPages() {            // pas de signets : grille des numéros de page
+  const box = $('#mkList'); box.replaceChildren(); box.classList.add('grid');
+  $('#mkTitle').textContent = 'Aller à la page'; $('#mkFilter').hidden = true;
+  const shown = getSpread(S.cur);
+  for (let n = 1; n <= S.n; n++) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'pgn' + (shown.includes(n) ? ' cur' : ''); b.textContent = n;
+    b.setAttribute('aria-label', 'Page ' + n);
+    b.onclick = () => { closeMarks(); goToPage(n); };
+    box.append(b);
+  }
+  $('#marks').hidden = false;
+  const cur = box.querySelector('.cur');
+  if (cur) cur.scrollIntoView({ block: 'center' });
+}
 async function openMarks() {
-  if (!S.doc || !S.outline) return;
+  if (!S.doc || S.n < 2) return;
+  if (!S.outline) { openPages(); return; }
   const list = await marksFlat();
   if (!list) return;
-  const box = $('#mkList'); box.replaceChildren();
+  const box = $('#mkList'); box.replaceChildren(); box.classList.remove('grid');
+  $('#mkTitle').textContent = 'Signets'; $('#mkFilter').hidden = false;
   let curIdx = -1;
   list.forEach((o, i) => { if (o.page && o.page <= S.cur) curIdx = i; });
   list.forEach((o, i) => {
