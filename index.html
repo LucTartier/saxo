@@ -1,4 +1,4 @@
-<!-- Lecteur de partitions de piano — version 1.2 — généré le 2026-12-22 à 13:49 UTC -->
+<!-- Lecteur de partitions de piano — version 1.3 — généré le 2026-12-23 à 09:45 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -67,7 +67,7 @@ body.scroll #stage{top:0;touch-action:auto}
 /* ---------- Accueil ---------- */
 #home{position:fixed;inset:0;overflow-y:auto;padding:max(1.5rem,env(safe-area-inset-top)) 1.25rem 2rem}
 .home-in{max-width:46rem;margin:0 auto}
-#home h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;font-size:clamp(2rem,6vw,3rem);margin:.5rem 0 .25rem;letter-spacing:.01em}
+#home h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;font-size:clamp(2rem,6vw,3rem);margin:.5rem 0 1rem;letter-spacing:.01em}
 #home .sub{color:var(--mut);margin:0 0 1.25rem}
 #filter{width:100%;padding:.7rem .9rem;font:inherit;color:var(--fg);background:#121a2b;border:1px solid var(--line);border-radius:10px;margin-bottom:.75rem}
 #list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -80,7 +80,7 @@ body.scroll #stage{top:0;touch-action:auto}
 button.act{background:transparent;border:0;color:var(--mut);padding:.4rem;border-radius:10px}
 button.act:hover{color:var(--acc);background:#17213a}
 #list button.del:hover{color:#ff9a8a}
-.home-h{display:flex;align-items:center;gap:.6rem}
+.home-h{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
 .ver{font:400 .8rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--mut);letter-spacing:.04em;align-self:flex-end;margin-bottom:.55rem}
 #dlg{position:fixed;inset:0;z-index:70;background:rgba(6,9,16,.78);display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:1rem}
 #dlgBox{width:min(34rem,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem 1.25rem}
@@ -157,18 +157,15 @@ body:not(.home) #home{display:none}
 <!-- Accueil : liste des partitions -->
 <section id="home" aria-label="Choix de la partition">
   <div class="home-in">
-    <h1 class="home-h">Partitions <small class="ver">v1.2</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button></h1>
+    <h1 class="home-h">Partitions <small class="ver">v1.3</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
+      <button type="button" id="hFile" class="act" title="Ouvrir un fichier de cet appareil…" aria-label="Ouvrir un fichier de cet appareil"><svg class="i"><use href="#i-folder"/></svg></button>
+      <button type="button" id="hOpt" class="act" title="Options" aria-label="Options"><svg class="i"><use href="#i-opt"/></svg></button></h1>
+    <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
     <input id="upPick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
-    <p class="sub">Choisissez une partition pour l’afficher sur le pupitre.</p>
     <input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden>
     <p id="crumb" class="crumb" hidden></p>
     <ul id="list"></ul>
     <p id="homeMsg">Chargement de la liste…</p>
-    <div class="home-actions">
-      <button type="button" id="hFile">Ouvrir un fichier (PDF ou image) de cet appareil…</button>
-      <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp">
-      <button type="button" id="hOpt"><svg class="i"><use href="#i-opt"/></svg>Options</button>
-    </div>
   </div>
 </section>
 
@@ -1164,11 +1161,11 @@ function renderList() {
   if (HDIR) dirRow('↑ Dossier parent', '', () => { HDIR = dirOf(HDIR); $('#filter').value = ''; renderList(); }, false);
   const dirs = subDirs(HDIR).filter(([n]) => !q || n.toLowerCase().includes(q));
   for (const [n, c] of dirs) dirRow(n, c + (c > 1 ? ' fichiers' : ' fichier'), () => { HDIR = HDIR ? HDIR + '/' + n : n; $('#filter').value = ''; renderList(); }, true);
-  const items = dirFiles(HDIR).filter(x => !q || x.titre.toLowerCase().includes(q));
+  const items = dirFiles(HDIR).filter(x => !q || x.fichier.split('/').pop().toLowerCase().includes(q));
   for (const x of items) {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = 'item';
-    const t = document.createElement('span'); t.className = 't'; t.textContent = x.titre;
+    const t = document.createElement('span'); t.className = 't'; t.textContent = x.fichier.split('/').pop();
     const m = document.createElement('span'); m.className = 'm'; m.textContent = fmtSize(x.taille);
     b.append(t, m);
     b.onclick = () => { S.start = x; openEntry(x, false); };
