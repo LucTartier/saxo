@@ -1,4 +1,4 @@
-<!-- Lecteur de partitions de piano — version 1.3 — généré le 2026-12-23 à 09:45 UTC -->
+<!-- Lecteur de partitions de piano — version 1.4 — généré le 2026-12-23 à 10:32 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -69,6 +69,23 @@ body.scroll #stage{top:0;touch-action:auto}
 .home-in{max-width:46rem;margin:0 auto}
 #home h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;font-size:clamp(2rem,6vw,3rem);margin:.5rem 0 1rem;letter-spacing:.01em}
 #home .sub{color:var(--mut);margin:0 0 1.25rem}
+#bar .split{display:flex}
+#bar .split button:first-child{border-top-right-radius:0;border-bottom-right-radius:0;border-right-width:0}
+#bar .split button:last-child{border-top-left-radius:0;border-bottom-left-radius:0}
+#bar button:disabled{opacity:.35;cursor:default}
+#bar button:disabled:hover{background:rgba(38,50,79,.65)}
+#marks{position:fixed;inset:0;z-index:60;background:rgba(6,9,16,.78);display:flex;align-items:flex-start;justify-content:center;padding:1rem}
+#marks .panel{width:min(40rem,100%);max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem 1rem}
+#marks .phead{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+#marks h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.5rem;margin:0;font-weight:600}
+#mkFilter{width:100%;padding:.6rem .8rem;font:inherit;color:var(--fg);background:#121a2b;border:1px solid var(--line);border-radius:10px;margin-bottom:.5rem}
+#mkList{overflow-y:auto;min-height:0}
+button.mk{display:flex;width:100%;justify-content:space-between;gap:1rem;text-align:left;background:transparent;border:0;border-radius:8px;min-height:44px;padding:.35rem .6rem .35rem calc(.6rem + var(--lv,0) * 1.3rem)}
+button.mk:hover{background:#26324f}
+button.mk.l0{font-weight:600;color:var(--acc)}
+button.mk.cur{background:#2b3a5e}
+button.mk:disabled{opacity:.5;cursor:default}
+button.mk .pg{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
 #filter{width:100%;padding:.7rem .9rem;font:inherit;color:var(--fg);background:#121a2b;border:1px solid var(--line);border-radius:10px;margin-bottom:.75rem}
 #list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 #list li{border-bottom:1px solid var(--line);display:flex;align-items:center}
@@ -129,7 +146,6 @@ body:not(.home) #home{display:none}
 .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
 
 @media (max-width:640px){
-  #bar .lbl{display:none}
   .speed input{width:34vw}
   #title{flex-basis:100%;order:9}
 }
@@ -157,7 +173,7 @@ body:not(.home) #home{display:none}
 <!-- Accueil : liste des partitions -->
 <section id="home" aria-label="Choix de la partition">
   <div class="home-in">
-    <h1 class="home-h">Partitions <small class="ver">v1.3</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
+    <h1 class="home-h">Partitions <small class="ver">v1.4</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
       <button type="button" id="hFile" class="act" title="Ouvrir un fichier de cet appareil…" aria-label="Ouvrir un fichier de cet appareil"><svg class="i"><use href="#i-folder"/></svg></button>
       <button type="button" id="hOpt" class="act" title="Options" aria-label="Options"><svg class="i"><use href="#i-opt"/></svg></button></h1>
     <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
@@ -171,7 +187,10 @@ body:not(.home) #home{display:none}
 
 <!-- Barre de commandes -->
 <header id="bar" role="toolbar" aria-label="Commandes">
-  <button type="button" id="bLib" title="Choisir une autre partition"><svg class="i"><use href="#i-list"/></svg><span class="lbl">Partitions</span></button>
+  <div class="split">
+    <button type="button" id="bMarks" title="Signets du PDF" aria-label="Signets du PDF" disabled><svg class="i"><use href="#i-list"/></svg></button>
+    <button type="button" id="bLib" title="Choisir une autre partition"><span class="lbl">Partitions</span></button>
+  </div>
   <span id="title" class="grow"></span>
   <div class="grp">
     <button type="button" id="bFirst"><svg class="i"><use href="#i-first"/></svg></button>
@@ -185,8 +204,8 @@ body:not(.home) #home{display:none}
     <span id="speedLbl"></span>
   </label>
   <div class="grp">
-    <button type="button" id="bFs"><svg class="i"><use id="fsUse" href="#i-fs"/></svg></button>
     <button type="button" id="bOpt" title="Options"><svg class="i"><use href="#i-opt"/></svg></button>
+    <button type="button" id="bFs"><svg class="i"><use id="fsUse" href="#i-fs"/></svg></button>
   </div>
 </header>
 
@@ -204,6 +223,15 @@ body:not(.home) #home{display:none}
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div id="dlgBox"></div></div>
+
+<!-- Signets du PDF -->
+<div id="marks" hidden role="dialog" aria-modal="true" aria-labelledby="mkTitle">
+  <div class="panel">
+    <div class="phead"><h2 id="mkTitle">Signets</h2><button type="button" id="mkClose" class="primary">Fermer</button></div>
+    <input id="mkFilter" type="search" placeholder="Filtrer les signets…" autocomplete="off" aria-label="Filtrer les signets">
+    <div id="mkList"></div>
+  </div>
+</div>
 
 <!-- Options -->
 <div id="opt" hidden role="dialog" aria-modal="true" aria-labelledby="optTitle">
@@ -683,6 +711,9 @@ function updateUI() {
   else if (S.scroll) lbl = `${S.cur} / ${S.n}`;
   else { const sp = getSpread(S.cur); lbl = (sp.length > 1 ? `${sp[0]}-${sp[1]}` : sp[0]) + ` / ${S.n}`; }
   $('#pageLbl').textContent = lbl;
+  const hasMarks = !!(S.doc && S.outline && S.outline.length);
+  $('#bMarks').disabled = !hasMarks;
+  $('#bMarks').title = hasMarks ? 'Signets du PDF : choisir une chanson ou un chapitre' : 'Ce document n’a pas de signets';
   document.body.classList.toggle('playing', S.playing);
   $('#playUse').setAttribute('href', S.playing ? '#i-pause' : '#i-play');
   $('#speed').value = settings.speed;
@@ -753,6 +784,65 @@ function openEntry(x, keep) {
   openDoc(l ? { data: l } : { url: 'Partitions/' + encPath(x.fichier) }, x.titre, x.fichier, keep ? { keep: true } : undefined)
     .then(() => { if (keep && was && S.doc) startPlaying(); });   // la lecture automatique continue d'un fichier à l'autre
 }
+// ---- Signets (table des matières du PDF)
+async function pageOfDest(dest) {
+  try {
+    if (typeof dest === 'string') dest = await S.doc.getDestination(dest);
+    if (!Array.isArray(dest)) return null;
+    const r = dest[0];
+    if (r && typeof r === 'object') return (await S.doc.getPageIndex(r)) + 1;
+    if (Number.isInteger(r)) return r + 1;
+  } catch (e) {}
+  return null;
+}
+async function marksFlat() {
+  if (S.marks) return S.marks;
+  const doc = S.doc, out = [];
+  const walk = (items, lv) => { for (const it of items) { out.push({ title: it.title || '(sans titre)', level: lv, dest: it.dest }); if (it.items && it.items.length) walk(it.items, lv + 1); } };
+  walk(S.outline, 0);
+  await Promise.all(out.map(async o => { o.page = o.dest ? await pageOfDest(o.dest) : null; }));
+  if (doc !== S.doc) return null;
+  return (S.marks = out);
+}
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+async function openMarks() {
+  if (!S.doc || !S.outline) return;
+  const list = await marksFlat();
+  if (!list) return;
+  const box = $('#mkList'); box.replaceChildren();
+  let curIdx = -1;
+  list.forEach((o, i) => { if (o.page && o.page <= S.cur) curIdx = i; });
+  list.forEach((o, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'mk l' + Math.min(o.level, 1) + (i === curIdx ? ' cur' : '');
+    b.style.setProperty('--lv', o.level); b.dataset.t = plain(o.title);
+    const t = document.createElement('span'); t.textContent = o.title;
+    const g = document.createElement('span'); g.className = 'pg'; g.textContent = o.page ? 'p. ' + o.page : '';
+    b.append(t, g);
+    if (o.page) b.onclick = () => { closeMarks(); goToPage(o.page); }; else b.disabled = true;
+    box.append(b);
+  });
+  $('#mkFilter').value = '';
+  $('#marks').hidden = false;
+  const cur = box.querySelector('.cur');
+  if (cur) cur.scrollIntoView({ block: 'center' });
+}
+function closeMarks() { $('#marks').hidden = true; }
+$('#bMarks').onclick = openMarks;
+$('#mkClose').onclick = closeMarks;
+$('#marks').addEventListener('pointerdown', e => { if (e.target === $('#marks')) closeMarks(); });
+$('#mkFilter').addEventListener('input', e => {
+  const q = plain(e.target.value.trim());
+  for (const b of $('#mkList').children) b.hidden = !!q && !b.dataset.t.includes(q);
+});
+function goToPage(p) {
+  p = clamp(p, 1, S.n);
+  if (S.scroll) {
+    const pad = parseFloat(getComputedStyle(sc).paddingTop) || 0, t = Math.max(0, S.tops[p - 1] - pad);
+    sc.scrollTop = t; S.pos = t; S.cur = p; updateUI(); saveHash();
+  } else goTo(p);
+}
+
 function showCtrl() {
   if (!S.doc) return;
   if (S.mini) { setMini(false); return; }
@@ -862,6 +952,7 @@ document.addEventListener('webkitfullscreenchange', onFsChange);
    ===================================================================== */
 let capturing = null;
 const optOpen = () => !$('#opt').hidden;
+const marksOpen = () => !$('#marks').hidden;
 const ALIASES = { ArrowRight: 'next', ArrowLeft: 'prev' };
 
 function run(act) {
@@ -894,6 +985,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (marksOpen()) { if (e.key === 'Escape') { closeMarks(); e.preventDefault(); } return; }
   if (optOpen()) { if (e.key === 'Escape') { closeOptions(); e.preventDefault(); } return; }
   if (!S.doc) return;
   if (e.key === 'Escape') { e.preventDefault(); showCtrl(); return; }
@@ -1089,6 +1181,8 @@ async function openDoc(src, name, hashKey, opts) {
     }
     if (lastErr) throw lastErr;
     if (seq !== openSeq) return;
+    S.outline = null; S.marks = null;
+    if (!img) { try { const o = await withTimeout(S.doc.getOutline(), 8000, 'signets'); if (o && o.length) S.outline = o; } catch (e) {} }
     computeCrop();
     document.body.classList.remove('home');
     S.ctrl = keep ? prevCtrl : true;
@@ -1115,6 +1209,7 @@ async function closeDoc(goHome, keepView) {
   clearCache();
   if (S.doc) { try { await S.doc.destroy(); } catch (e) {} }
   S.doc = null; S.pages = []; S.info = []; S.margins = []; S.crop = null; S.hashKey = '';
+  S.outline = null; S.marks = null; $('#marks').hidden = true;
   if (goHome) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} showHome(); }
 }
 function showHome() { document.body.classList.add('home'); document.documentElement.style.setProperty('--top', '0px'); }
