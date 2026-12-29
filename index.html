@@ -1,4 +1,4 @@
-<!-- Lecteur de partitions de piano — version 1.61 — généré le 2026-12-23 à 14:18 UTC -->
+<!-- Lecteur de partitions de piano — version 1.7 — généré le 2026-12-29 à 10:59 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -37,7 +37,7 @@ body.scroll #bar{background:rgba(23,32,51,.5);border-bottom-color:transparent;-w
 #bar button{background:rgba(38,50,79,.65)}
 #bar button:hover{background:rgba(47,61,96,.85)}
 #bar button.primary:hover{background:rgba(237,208,143,.95)}
-body.scroll.playing .speed,body.scroll.playing #bFs,body.scroll.playing #bOpt{opacity:0;pointer-events:none}
+body.scroll.playing .speed,body.scroll.playing #bFs,body.scroll.playing #bOpt,body.scroll.playing #bSend{opacity:0;pointer-events:none}
 body.scroll.playing #bar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
 body.scroll.playing #bar button{pointer-events:auto}
 body.mini #bar{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
@@ -134,6 +134,15 @@ body:not(.home) #home{display:none}
   padding:.55rem 1rem;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 
+/* ---------- Assemblage en PDF, jeton visible ---------- */
+#hPdf svg{width:56px;height:24px}
+#asm{position:fixed;inset:0;z-index:35;background:rgba(6,9,16,.78);display:flex;overflow-y:auto;padding:1rem}
+#asm .panel{width:min(34rem,100%);margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem}
+#asm ul{list-style:none;padding:0;margin:.5rem 0}
+#asm li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.2rem 0;border-bottom:1px solid var(--line)}
+#asm li span{overflow-wrap:anywhere}
+.pw{display:flex;gap:.4rem}
+
 /* ---------- Options ---------- */
 #opt{position:fixed;inset:0;z-index:60;background:rgba(6,9,16,.78);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem}
 #opt .panel{width:min(40rem,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem 1.25rem;margin:auto}
@@ -177,6 +186,8 @@ body:not(.home) #home{display:none}
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 56 24"><path d="M2 8h11v14H2zM5 8V5h11v14h-3M8 5V2h11v14h-3M21 12h9M26 8l4 4-4 4"/><text x="33" y="16" font-size="11" font-weight="700" fill="currentColor" stroke="none">PDF</text></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
   <symbol id="i-opt" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></symbol>
 </svg>
@@ -185,6 +196,7 @@ body:not(.home) #home{display:none}
 <section id="home" aria-label="Choix de la partition">
   <div class="home-in">
     <h1 class="home-h"><span class="instwrap"><button type="button" id="hInst" class="inst" aria-haspopup="menu" aria-expanded="false" title="Changer d’instrument"><span id="hTitle">Partitions</span><span class="chev" aria-hidden="true">▾</span></button><ul id="instMenu" role="menu" hidden></ul></span> <small class="ver">v1.61</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
+      <button type="button" id="hPdf" class="act" title="Assembler des images en PDF" aria-label="Assembler des images en PDF"><svg class="i"><use href="#i-pdf"/></svg></button>
       <button type="button" id="hFile" class="act" title="Ouvrir un fichier de cet appareil…" aria-label="Ouvrir un fichier de cet appareil"><svg class="i"><use href="#i-folder"/></svg></button>
       <button type="button" id="hOpt" class="act" title="Options" aria-label="Options"><svg class="i"><use href="#i-opt"/></svg></button></h1>
     <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
@@ -216,6 +228,7 @@ body:not(.home) #home{display:none}
   </label>
   <div class="grp">
     <button type="button" id="bOpt" title="Options"><svg class="i"><use href="#i-opt"/></svg></button>
+    <button type="button" id="bSend" title="Envoyer vers le dépôt" aria-label="Envoyer vers le dépôt" hidden><svg class="i"><use href="#i-up"/></svg></button>
     <button type="button" id="bFs"><svg class="i"><use id="fsUse" href="#i-fs"/></svg></button>
   </div>
 </header>
@@ -233,6 +246,13 @@ body:not(.home) #home{display:none}
   <div id="loadBar"><i></i></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="asm" hidden role="dialog" aria-modal="true" aria-label="Assembler des images en PDF"><div class="panel">
+  <label class="chk"><input type="checkbox" id="aJpg" checked><span>JPG</span></label>
+  <label class="chk"><input type="checkbox" id="aCrop" checked><span>Marges</span></label>
+  <input id="asmPick" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+  <ul id="asmList"></ul>
+  <div class="btns"><button type="button" id="aChoose">Choisir des images</button><button type="button" id="aGo" class="primary" hidden>GO</button><button type="button" id="aCancel">Annuler</button></div>
+</div></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div id="dlgBox"></div></div>
 
 <!-- Signets du PDF -->
@@ -1014,7 +1034,7 @@ window.addEventListener('keydown', e => {
     capturing = null; buildKeyRows(); updateUI();
     return;
   }
-  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.ctrlKey || e.altKey || e.metaKey || !$('#dlg').hidden) return;
   if (marksOpen()) { if (e.key === 'Escape') { closeMarks(); e.preventDefault(); } return; }
   if (optOpen()) { if (e.key === 'Escape') { closeOptions(); e.preventDefault(); } return; }
   if (!$('#instMenu').hidden) { if (e.key === 'Escape') { closeInst(); e.preventDefault(); } return; }
@@ -1027,7 +1047,7 @@ window.addEventListener('keydown', e => {
   run(a);
 }, true);
 window.addEventListener('keyup', e => {   // évite qu'un bouton ayant le focus soit « cliqué » par la barre espace
-  if (S.doc && !optOpen() && !capturing && actionFor(e)) e.preventDefault();
+  if (S.doc && $('#dlg').hidden && !optOpen() && !capturing && actionFor(e)) e.preventDefault();
 }, true);
 
 /* =====================================================================
@@ -1245,6 +1265,7 @@ async function closeDoc(goHome, keepView) {
   if (S.doc) { try { await S.doc.destroy(); } catch (e) {} }
   S.doc = null; S.pages = []; S.info = []; S.margins = []; S.crop = null; S.hashKey = '';
   S.outline = null; S.marks = null; $('#marks').hidden = true;
+  S.local = null; $('#bSend').hidden = true;
   if (goHome) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} showHome(); }
 }
 function showHome() { document.body.classList.add('home'); document.documentElement.style.setProperty('--top', '0px'); }
@@ -1333,9 +1354,123 @@ $('#hFile').onclick = () => $('#filePick').click();
 $('#filePick').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  S.cur = 1; S.start = null;
-  openDoc({ data: new Uint8Array(await f.arrayBuffer()), fname: f.name }, f.name.replace(DOC_RE, ''), '');
+  enterFs();
+  await showLocal(f, false);
 };
+// Plein écran ; si le navigateur refuse (geste trop ancien), on réessaie au prochain toucher
+function enterFs() {
+  const r = document.documentElement, req = r.requestFullscreen || r.webkitRequestFullscreen;
+  if (fsElement() || !req) return;
+  const retry = () => window.addEventListener('pointerup', ev => {
+    if (!S.doc || fsElement() || !stage.contains(ev.target)) return;
+    ev.stopPropagation(); toggleFullscreen();
+  }, { capture: true, once: true });
+  const no = () => { retry(); toast('Touchez la partition pour passer en plein écran.', 4000); };
+  try { const pr = req.call(r, { navigationUI: 'hide' }); if (pr && pr.catch) pr.catch(no); } catch (e) { no(); }
+}
+async function showLocal(file, assembled) {
+  S.cur = 1; S.start = null;
+  await openDoc({ data: new Uint8Array(await file.arrayBuffer()), fname: file.name }, file.name.replace(DOC_RE, ''), '');
+  if (S.doc) { S.local = { file, assembled }; $('#bSend').hidden = false; measureBar(); }
+}
+$('#bSend').onclick = async () => {
+  const l = S.local;
+  if (!l) return;
+  stopPlaying();
+  if (await ensureDepot()) await uploadFile(l.file, true);
+};
+
+// ---- Assemblage d'images en PDF
+let ASM = [];
+function renderAsm() {
+  const ul = $('#asmList'); ul.replaceChildren();
+  ASM.forEach((f, k) => {
+    const li = document.createElement('li'), t = document.createElement('span'), del = document.createElement('button');
+    t.textContent = f.name; del.type = 'button'; del.className = 'act';
+    del.title = 'Retirer de la liste'; del.setAttribute('aria-label', 'Retirer ' + f.name);
+    del.innerHTML = '<svg class="i"><use href="#i-trash"/></svg>';
+    del.onclick = () => { ASM.splice(k, 1); renderAsm(); };
+    li.append(t, del); ul.append(li);
+  });
+  $('#aGo').hidden = !ASM.length; $('#aChoose').hidden = !!ASM.length;
+}
+$('#hPdf').onclick = () => { ASM = []; $('#aJpg').checked = $('#aCrop').checked = true; renderAsm(); $('#asm').hidden = false; };
+$('#aCancel').onclick = () => { ASM = []; $('#asm').hidden = true; };
+$('#aChoose').onclick = () => $('#asmPick').click();
+$('#asmPick').onchange = e => {
+  ASM = [...e.target.files].filter(f => IMG_RE.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' }));
+  e.target.value = ''; renderAsm();
+};
+$('#aGo').onclick = async () => {
+  enterFs();
+  const files = ASM.slice(), jpg = $('#aJpg').checked, crop = $('#aCrop').checked;
+  $('#asm').hidden = true;
+  try {
+    const pages = [];
+    for (const [k, f] of files.entries()) {
+      showLoading(`Assemblage ${k + 1}/${files.length}…`, k / files.length);
+      pages.push(await pageImage(f, jpg, crop));
+    }
+    const name = files[0].name.replace(DOC_RE, '') + '.pdf';
+    await showLocal(new File([makePdf(pages)], name, { type: 'application/pdf' }), true);
+  } catch (e) { console.error(e); hideLoading(); $('#asm').hidden = false; toast('Assemblage impossible : ' + e.message, 5000); }
+};
+async function pageImage(file, jpg, crop) {
+  const bmp = await loadBitmap(await file.arrayBuffer(), file.name);
+  let x = 0, y = 0, w = bmp.width, h = bmp.height;
+  const c = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+  const draw = (cw, ch) => { c.width = cw; c.height = ch; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(bmp, x, y, w, h, 0, 0, cw, ch); };
+  if (crop) {
+    const dw = Math.min(DETECT_W, w), dh = Math.max(1, Math.round(h * dw / w));
+    draw(dw, dh);
+    const px = ctx.getImageData(0, 0, dw, dh), box = detectBox(px, dw, dh, paperThreshold(px));
+    if (box) {
+      const m = 0.01, l = Math.max(0, box.l - m), t = Math.max(0, box.t - m), r = Math.max(0, box.r - m), b = Math.max(0, box.b - m);
+      x = Math.round(w * l); y = Math.round(h * t); w = Math.round(w * (1 - l - r)); h = Math.round(h * (1 - t - b));
+    }
+  }
+  const k = Math.min(1, 3500 / Math.max(w, h));
+  draw(Math.round(w * k), Math.round(h * k));
+  bmp.close();
+  const out = { w: c.width, h: c.height };
+  if (jpg || /\.jpe?g$/i.test(file.name)) {
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', jpg ? 0.9 : 0.95));
+    out.data = new Uint8Array(await blob.arrayBuffer()); out.filter = 'DCTDecode';
+  } else {   // sans conversion : PNG et WEBP sont enregistrés sans perte
+    if (!window.CompressionStream) throw new Error('ce navigateur exige l’option JPG');
+    const d = ctx.getImageData(0, 0, c.width, c.height).data, rgb = new Uint8Array(c.width * c.height * 3);
+    for (let i = 0, j = 0; i < d.length; i += 4) { rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; }
+    out.data = new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    out.filter = 'FlateDecode';
+  }
+  c.width = 0;
+  return out;
+}
+function makePdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const put = v => { const u = typeof v === 'string' ? enc.encode(v) : v; parts.push(u); len += u.length; };
+  const obj = (n, dict, stream) => {
+    offs[n] = len; put(`${n} 0 obj\n${dict}\n`);
+    if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+    put('endobj\n');
+  };
+  put('%PDF-1.5\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((p, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
+  pages.forEach((p, i) => {
+    const n = 3 + i * 3, H = (595 * p.h / p.w).toFixed(2), draw = `q 595 0 0 ${H} 0 0 cm /I Do Q`;
+    obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 ${H}] /Contents ${n + 1} 0 R /Resources << /XObject << /I ${n + 2} 0 R >> >> >>`);
+    obj(n + 1, `<< /Length ${draw.length} >>`, draw);
+    obj(n + 2, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${p.filter} /Length ${p.data.length} >>`, p.data);
+  });
+  const xref = len, size = 3 + pages.length * 3;
+  put(`xref\n0 ${size}\n0000000000 65535 f \n`);
+  for (let n = 1; n < size; n++) put(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts);
+}
 
 /* =====================================================================
    Envoi, téléchargement et suppression de partitions (API GitHub)
@@ -1366,6 +1501,14 @@ function dialog({ title, text, fields = [], buttons }) {
       const i = document.createElement('input'); i.type = f.type || 'text'; i.value = f.value || ''; i.autocomplete = 'off';
       if (f.placeholder) i.placeholder = f.placeholder;
       inputs[f.id] = i; l.append(sp, i); box.append(l);
+      if (f.select) i.dataset.select = '1';
+      if (f.type === 'password') {
+        const w = document.createElement('div'), eye = document.createElement('button');
+        w.className = 'pw'; eye.type = 'button'; eye.innerHTML = '<svg class="i"><use href="#i-eye"/></svg>';
+        const sync = () => { const shown = i.type === 'text'; eye.title = shown ? 'Masquer le jeton' : 'Afficher le jeton'; eye.setAttribute('aria-label', eye.title); eye.setAttribute('aria-pressed', String(shown)); eye.classList.toggle('primary', shown); };
+        eye.onclick = e => { e.preventDefault(); i.type = i.type === 'password' ? 'text' : 'password'; sync(); };
+        sync(); w.append(i, eye); l.append(w);
+      }
     }
     const row = document.createElement('div'); row.className = 'btns';
     const done = v => {
@@ -1385,6 +1528,8 @@ function dialog({ title, text, fields = [], buttons }) {
     };
     root.hidden = false;
     (box.querySelector('input') || box.querySelector('button.primary') || box.querySelector('button')).focus();
+    const sel = box.querySelector('input[data-select]');
+    if (sel) { const dot = sel.value.lastIndexOf('.'); sel.setSelectionRange(0, dot > 0 ? dot : sel.value.length); }
   });
 }
 
@@ -1446,14 +1591,26 @@ function homeInfo(txt) { const h = $('#homeMsg'); h.className = ''; h.textConten
 // ---- Envoi d'une nouvelle partition
 $('#hUp').onclick = async () => { if (await ensureDepot()) $('#upPick').click(); };
 $('#upPick').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await uploadFile(f); };
-async function uploadFile(file) {
+async function uploadFile(file, askName) {
   try {
     if (!DOC_RE.test(file.name)) { toast('Choisissez un fichier PDF, JPG, PNG ou WEBP.', 3000); return; }
+    const ext = file.name.match(DOC_RE)[0];
+    const q = await dialog({
+      title: 'Envoyer vers le dépôt',
+      text: 'Dossier actuel : ' + (HDIR || 'Partitions (racine)'),
+      fields: (askName ? [{ id: 'n', label: 'Nom du fichier', value: file.name, select: true }] : [])
+        .concat({ id: 'd', label: 'Créer un dossier (facultatif)', placeholder: 'Nom du nouveau dossier' }),
+      buttons: [{ label: 'Envoyer', value: 'ok', primary: true }, { label: 'Annuler', value: null }]
+    });
+    if (!q.button) return;
+    const folder = q.values.d.trim().replace(/[\\/]/g, '_').replace(/^\.+/, '');
+    const dest = [HDIR, folder].filter(Boolean).join('/');
     showLoading('Vérification du dépôt…', 0.05);
     const branch = await getBranch();
-    let name = file.name.replace(/[\\/]/g, '_'), sha = null;
-    const pre = HDIR ? HDIR + '/' : '';      // l'envoi se fait dans le dossier affiché
-    const entries = await listDir('Partitions' + (HDIR ? '/' + HDIR : ''), branch);
+    let name = ((askName && q.values.n.trim()) || file.name).replace(/[\\/]/g, '_'), sha = null;
+    if (!DOC_RE.test(name)) name += ext;
+    const pre = dest ? dest + '/' : '';      // dossier affiché, ou le nouveau dossier
+    const entries = await listDir('Partitions' + (dest ? '/' + dest : ''), branch);
     for (;;) {
       const ex = entries.find(en => en.type === 'file' && en.name === name);
       if (!ex) { sha = null; break; }
@@ -1484,12 +1641,14 @@ async function uploadFile(file) {
       sha ? { sha } : {}));
     hideLoading();
     LOCALDATA.set(pre + name, bytes);
-    const entry = { fichier: pre + name, titre: name.replace(DOC_RE, ''), taille: bytes.length, dossier: HDIR };
+    const entry = { fichier: pre + name, titre: name.replace(DOC_RE, ''), taille: bytes.length, dossier: dest };
+    HDIR = dest;
     const i = LIST.findIndex(x => x.fichier === pre + name);
     if (i >= 0) LIST[i] = entry; else LIST.push(entry);
     LIST.sort((a, b) => a.titre.localeCompare(b.titre, 'fr', { numeric: true, sensitivity: 'base' }));
     $('#filter').hidden = LIST.length < 8;
     renderList();
+    if (S.doc) toast(`« ${name} » est envoyée.`, 4000);
     homeInfo(`« ${name} » est envoyée. La liste en ligne sera à jour dans 1 à 2 minutes (le temps que GitHub republie le site).`);
   } catch (e) { hideLoading(); apiError(e); }
 }
