@@ -217,6 +217,8 @@ body:has(#marks:not([hidden])) #bar{visibility:hidden}
 #asm li .mkbox{display:flex;flex:1;gap:.2rem;min-width:9rem}
 #asm li .mkbox input{min-width:0;width:100%}
 .mkrow.target input{border-color:var(--acc)}
+#mkPage{font-variant-numeric:tabular-nums;white-space:nowrap}
+#mkPrev[hidden]+#mkPage{display:none}
 </style>
 </head>
 <body class="home">
@@ -311,7 +313,7 @@ body:has(#marks:not([hidden])) #bar{visibility:hidden}
 <!-- Signets du PDF -->
 <div id="marks" hidden role="dialog" aria-modal="true" aria-labelledby="mkTitle">
   <div class="panel">
-    <div class="phead"><h2 id="mkTitle">Signets</h2><button type="button" id="mkPrev" title="Page précédente" aria-label="Page précédente" hidden>&lt;</button><button type="button" id="mkNext" title="Page suivante" aria-label="Page suivante" hidden>&gt;</button><button type="button" id="mkEdit" hidden></button><button type="button" id="mkMove" title="Déplacer la fenêtre" aria-label="Déplacer la fenêtre"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></button><button type="button" id="mkClose" class="primary">Fermer</button></div>
+    <div class="phead"><h2 id="mkTitle">Signets</h2><button type="button" id="mkPrev" title="Page précédente" aria-label="Page précédente" hidden>&lt;</button><span id="mkPage" aria-live="polite"></span><button type="button" id="mkNext" title="Page suivante" aria-label="Page suivante" hidden>&gt;</button><button type="button" id="mkEdit" hidden></button><button type="button" id="mkMove" title="Déplacer la fenêtre" aria-label="Déplacer la fenêtre"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></button><button type="button" id="mkClose" class="primary">Fermer</button></div>
     <input id="mkFilter" type="search" placeholder="Filtrer les signets…" autocomplete="off" aria-label="Filtrer les signets">
     <div id="mkList"></div>
   </div>
@@ -795,6 +797,7 @@ function updateUI() {
   else if (S.scroll) lbl = `${S.cur} / ${S.n}`;
   else { const sp = getSpread(S.cur); lbl = (sp.length > 1 ? `${sp[0]}-${sp[1]}` : sp[0]) + ` / ${S.n}`; }
   $('#pageLbl').textContent = lbl;
+  $('#mkPage').textContent = `${S.cur} / ${S.n}`;
   const hasMarks = !!(S.doc && S.outline && S.outline.length), canJump = !!(S.doc && (S.n > 1 || S.kind === 'pdf'));
   $('#bMarks').disabled = !canJump;     // signets s'il y en a, sinon liste des pages
   const mt = hasMarks ? 'Signets du PDF : choisir une chanson ou un chapitre' : canJump ? 'Aller directement à une page' : 'Document d’une seule page';
