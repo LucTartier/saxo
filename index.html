@@ -1,4 +1,4 @@
-<!-- Lecteur de partitions de piano — version 1.71 — généré le 2026-12-30 à 07:51 UTC -->
+<!-- Lecteur de partitions de piano — version 1.72 — généré le 2026-12-30 à 08:52 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -190,6 +190,12 @@ button.help{font:700 .95rem system-ui,sans-serif;padding:.3rem .55rem}
   #bar{column-gap:.3rem}
   #grpEnd button{min-width:40px;padding-inline:.35rem}
 }
+#tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.75rem}
+#tools #filter{flex:1;width:auto;min-width:0;margin:0}
+#tools.sel #filter{display:none}
+#selBtns{display:flex;flex-wrap:wrap;gap:.4rem;flex:1}
+#tools input[type=checkbox],.pick{width:1.4rem;height:1.4rem;flex:none;accent-color:var(--acc);margin:0 .4rem}
+#repoList label{display:flex;gap:.6rem;align-items:center;padding:.35rem 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body class="home">
@@ -215,15 +221,16 @@ button.help{font:700 .95rem system-ui,sans-serif;padding:.3rem .55rem}
 <!-- Accueil : liste des partitions -->
 <section id="home" aria-label="Choix de la partition">
   <div class="home-in">
-    <h1 class="home-h"><span class="instwrap"><button type="button" id="hInst" class="inst" aria-haspopup="menu" aria-expanded="false" title="Changer d’instrument"><span id="hTitle">Partitions</span><span class="chev" aria-hidden="true">▾</span></button><ul id="instMenu" role="menu" hidden></ul></span> <small class="ver">v1.61</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
+    <h1 class="home-h"><span class="instwrap"><button type="button" id="hInst" class="inst" aria-haspopup="menu" aria-expanded="false" title="Changer d’instrument"><span id="hTitle">Partitions</span><span class="chev" aria-hidden="true">▾</span></button><ul id="instMenu" role="menu" hidden></ul></span> <small class="ver">v1.72</small> <button type="button" id="hUp" class="act" title="Envoyer une nouvelle partition dans le dépôt" aria-label="Envoyer une nouvelle partition"><svg class="i"><use href="#i-up"/></svg></button>
       <button type="button" id="hPdf" class="act" title="Assembler des images en PDF" aria-label="Assembler des images en PDF"><svg class="i"><use href="#i-pdf"/></svg></button>
       <button type="button" id="hFile" class="act" title="Ouvrir un fichier de cet appareil…" aria-label="Ouvrir un fichier de cet appareil"><svg class="i"><use href="#i-folder"/></svg></button>
       <button type="button" id="hOpt" class="act" title="Options" aria-label="Options"><svg class="i"><use href="#i-opt"/></svg></button>
       <span class="langs" role="group" aria-label="Langue"><button type="button" data-lang="fr">Fr</button><button type="button" data-lang="cz">Cz</button><button type="button" data-lang="en">En</button></span>
-      <button type="button" id="hHelp" class="act help">Aide</button><span class="ver">v1.71</span></h1>
+      <button type="button" id="hHelp" class="act help">Aide</button><button type="button" id="hFs" class="act" title="Plein écran" aria-label="Plein écran"><svg class="i"><use id="hFsUse" href="#i-fs"/></svg></button></h1>
     <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
     <input id="upPick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
-    <input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden>
+    <div id="tools"><input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden><div id="selBtns" hidden></div>
+      <input type="checkbox" id="org" title="Organiser" aria-label="Organiser" hidden><button type="button" id="orgX" class="act" title="Quitter la sélection" aria-label="Quitter la sélection" hidden>✕</button></div>
     <p id="crumb" class="crumb" hidden></p>
     <ul id="list"></ul>
     <p id="homeMsg">Chargement de la liste…</p>
@@ -274,7 +281,8 @@ button.help{font:700 .95rem system-ui,sans-serif;padding:.3rem .55rem}
   <label class="chk"><input type="checkbox" id="aCrop" checked><span>Marges</span></label>
   <input id="asmPick" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
   <ul id="asmList"></ul>
-  <div class="btns"><button type="button" id="aChoose">Choisir des images</button><button type="button" id="aGo" class="primary" hidden>GO</button><button type="button" id="aCancel">Annuler</button></div>
+  <div id="repoList"></div>
+  <div class="btns"><button type="button" id="aChoose">Choisir des images</button><button type="button" id="aRepo">du dépôt</button><button type="button" id="aGo" class="primary" hidden>GO</button><button type="button" id="aCancel">Annuler</button></div>
 </div></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div id="dlgBox"></div></div>
 
@@ -775,6 +783,8 @@ function updateUI() {
   $('#speedLbl').textContent = speedText();
   const fs = !!fsElement();
   $('#fsUse').setAttribute('href', fs ? '#i-fsx' : '#i-fs');
+  $('#hFsUse').setAttribute('href', fs ? '#i-fsx' : '#i-fs');
+  $('#hFs').title = fs ? 'Sortir du plein écran' : 'Plein écran'; $('#hFs').setAttribute('aria-label', $('#hFs').title);
   const K = settings.keys;
   $('#bFirst').title = `Première page (${keyLabel(K.first)})`;
   $('#bPrev').title = `Page précédente (${keyLabel(K.prev)})`;
@@ -1321,7 +1331,7 @@ function subDirs(d) {    // sous-dossiers directs de d, avec le nombre de fichie
   return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'fr', { numeric: true, sensitivity: 'base' }));
 }
 function renderList() {
-  while (HDIR && !LIST.some(x => x.fichier.startsWith(HDIR + '/'))) HDIR = dirOf(HDIR);
+  while (HDIR && !VDIRS.has(HDIR) && !LIST.some(x => x.fichier.startsWith(HDIR + '/'))) HDIR = dirOf(HDIR);
   const q = $('#filter').value.trim().toLowerCase(), ul = $('#list'); ul.replaceChildren();
   const crumb = $('#crumb'); crumb.hidden = !HDIR; crumb.textContent = HDIR ? 'Dossier : ' + HDIR.split('/').join(' / ') : '';
   const dirRow = (label, meta, go, ico) => {
@@ -1331,10 +1341,12 @@ function renderList() {
     if (ico) t.innerHTML = '<svg class="i"><use href="#i-folder"/></svg>';
     t.append(document.createTextNode(label));
     const m = document.createElement('span'); m.className = 'm'; m.textContent = meta;
-    b.append(t, m); b.onclick = go; li.append(b); ul.append(li);
+    b.append(t, m); b.onclick = () => { if (SEL && !MOVING) SEL = null; go(); }; li.append(b); ul.append(li);
   };
   if (HDIR) dirRow('↑ Dossier parent', '', () => { HDIR = dirOf(HDIR); $('#filter').value = ''; renderList(); }, false);
-  const dirs = subDirs(HDIR).filter(([n]) => !q || n.toLowerCase().includes(q));
+  const all = subDirs(HDIR);
+  for (const v of VDIRS) if (dirOf(v) === HDIR && !all.some(([n]) => n === v.split('/').pop())) all.push([v.split('/').pop(), 0]);
+  const dirs = all.filter(([n]) => !q || n.toLowerCase().includes(q));
   for (const [n, c] of dirs) dirRow(n, c + (c > 1 ? ' fichiers' : ' fichier'), () => { HDIR = HDIR ? HDIR + '/' + n : n; $('#filter').value = ''; renderList(); }, true);
   const items = dirFiles(HDIR).filter(x => !q || x.fichier.split('/').pop().toLowerCase().includes(q));
   for (const x of items) {
@@ -1351,7 +1363,15 @@ function renderList() {
     del.title = 'Effacer cette partition du dépôt'; del.setAttribute('aria-label', 'Effacer ' + x.titre);
     del.innerHTML = '<svg class="i"><use href="#i-trash"/></svg>'; del.onclick = () => deletePdf(x);
     li.append(b, dl, del); ul.append(li);
+    if (MOVING) b.disabled = dl.disabled = del.disabled = true;
+    else if (SEL) {
+      const c = document.createElement('input'); c.type = 'checkbox'; c.className = 'pick'; c.checked = SEL.has(x.fichier);
+      c.setAttribute('aria-label', 'Sélectionner ' + x.titre);
+      c.onchange = () => { c.checked ? SEL.add(x.fichier) : SEL.delete(x.fichier); };
+      b.onclick = () => c.click(); li.prepend(c);
+    }
   }
+  syncTools();
   const msg = $('#homeMsg'), shown = dirs.length + items.length;
   if (LIST.length && !shown) { msg.className = ''; msg.textContent = 'Aucune partition ne correspond à la recherche.'; }
   else if (shown) msg.textContent = '';
@@ -1406,6 +1426,163 @@ $('#bSend').onclick = async () => {
   if (await ensureDepot()) await uploadFile(l.file, true);
 };
 
+// ---- Organiser : sélection, déplacement, suppression, zip
+let SEL = null, MOVING = false;
+const VDIRS = new Set();     // nouveaux dossiers, créés dans le dépôt au moment du déplacement
+function syncTools() {
+  const box = $('#selBtns'), org = $('#org');
+  $('#tools').classList.toggle('sel', !!SEL); box.hidden = $('#orgX').hidden = !SEL;
+  org.hidden = MOVING || (!SEL && !dirFiles(HDIR).length);
+  if (!SEL) org.checked = false;
+  box.replaceChildren();
+  if (!SEL) return;
+  for (const [label, fn, cls] of MOVING
+    ? [['Nouveau dossier', newDir], ['Déplacer ici', moveHere, 'primary'], ['Annuler', endSel]]
+    : [['Déplacer', () => { if (selected().length) { MOVING = true; SRC = HDIR; renderList(); } }], ['Effacer', eraseSel, 'danger'], ['Télécharger', zipSel]]) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; box.append(b);
+  }
+}
+let SRC = '';
+const selected = () => { const l = LIST.filter(x => SEL && SEL.has(x.fichier)); if (!l.length) toast('Aucun fichier sélectionné.'); return l; };
+function endSel() { if (MOVING) HDIR = SRC; SEL = null; MOVING = false; VDIRS.clear(); renderList(); }
+$('#org').onchange = e => {
+  const all = !SEL || e.target.checked;
+  $('#filter').value = '';
+  SEL = new Set(all ? dirFiles(HDIR).map(x => x.fichier) : []); e.target.checked = all; renderList();
+};
+$('#orgX').onclick = endSel;
+async function newDir() {
+  const r = await dialog({ title: 'Nouveau dossier', fields: [{ id: 'd', label: 'Nom du nouveau dossier' }],
+    buttons: [{ label: 'Créer', value: 'ok', primary: true }, { label: 'Annuler', value: null }] });
+  const n = r.button && r.values.d.trim().replace(/[\\/]/g, '_').replace(/^\.+/, '');
+  if (!n) return;
+  HDIR = HDIR ? HDIR + '/' + n : n; VDIRS.add(HDIR); renderList();
+}
+// Une seule validation git pour tous les fichiers ; dest = null : suppression
+async function commitFiles(files, dest, message) {
+  const branch = await getBranch(), api = '/repos/' + DEPOT.repo + '/git/';
+  const head = (await gh('GET', api + 'ref/heads/' + encPath(branch))).object.sha;
+  const base = (await gh('GET', api + 'commits/' + head)).tree.sha;
+  const dirs = new Map(), tree = [];
+  for (const x of files) {
+    const d = dirOf(x.fichier), name = x.fichier.split('/').pop();
+    if (!dirs.has(d)) dirs.set(d, await listDir('Partitions' + (d ? '/' + d : ''), branch));
+    const ex = dirs.get(d).find(en => en.type === 'file' && en.name === name);
+    if (!ex) throw new Error('ce fichier n’est plus dans le dépôt');
+    const entry = { mode: '100644', type: 'blob' };
+    tree.push(Object.assign({ path: 'Partitions/' + x.fichier, sha: null }, entry));
+    if (dest !== null) tree.push(Object.assign({ path: 'Partitions/' + (dest ? dest + '/' : '') + name, sha: ex.sha }, entry));
+  }
+  const t = await gh('POST', api + 'trees', { base_tree: base, tree });
+  const c = await gh('POST', api + 'commits', { message, tree: t.sha, parents: [head] });
+  await gh('PATCH', api + 'refs/heads/' + encPath(branch), { sha: c.sha });
+}
+async function moveHere() {
+  const files = selected().filter(x => dirOf(x.fichier) !== HDIR), dest = HDIR;
+  if (!files.length || !(await ensureDepot())) return;
+  try {
+    showLoading('Vérification du dépôt…', 0.1);
+    const there = await listDir('Partitions' + (dest ? '/' + dest : ''), await getBranch());
+    if (files.some(x => there.some(en => en.name === x.fichier.split('/').pop()))) {
+      hideLoading();
+      const r = await dialog({ title: 'Ce fichier existe déjà', text: 'Des fichiers du même nom sont présents dans ce dossier.',
+        buttons: [{ label: 'Remplacer', value: 'ok', danger: true }, { label: 'Annuler', value: null, primary: true }] });
+      if (!r.button) return;
+    }
+    showLoading('Déplacement en cours…', 0.3);
+    await commitFiles(files, dest, 'Déplacement de partitions');
+    for (const x of files) {
+      const to = (dest ? dest + '/' : '') + x.fichier.split('/').pop(), data = LOCALDATA.get(x.fichier);
+      LOCALDATA.delete(x.fichier); if (data) LOCALDATA.set(to, data);
+      LIST = LIST.filter(y => y === x || y.fichier !== to);
+      x.fichier = to; x.dossier = dest;
+    }
+    hideLoading(); SEL = null; MOVING = false; VDIRS.clear(); renderList();
+    homeInfo('Fichiers déplacés. La liste en ligne sera à jour dans 1 à 2 minutes.');
+  } catch (e) { hideLoading(); apiError(e); }
+}
+async function eraseSel() {
+  const files = selected();
+  if (!files.length || !(await ensureDepot())) return;
+  const r = await dialog({ title: 'Effacer la sélection ?', text: files.map(x => x.fichier).join('\n'),
+    buttons: [{ label: 'Effacer', value: 'del', danger: true }, { label: 'Annuler', value: null, primary: true }] });
+  if (!r.button) return;
+  try {
+    showLoading('Suppression en cours…', 0.3);
+    await commitFiles(files, null, 'Suppression de partitions');
+    for (const x of files) LOCALDATA.delete(x.fichier);
+    LIST = LIST.filter(y => !files.includes(y));
+    hideLoading(); SEL = null; renderList();
+    homeInfo('Fichiers effacés. La liste en ligne sera à jour dans 1 à 2 minutes.');
+  } catch (e) { hideLoading(); apiError(e); }
+}
+async function fileBytes(x) {
+  const local = LOCALDATA.get(x.fichier);
+  if (local) return local;
+  let r = await fetch('Partitions/' + encPath(x.fichier));
+  if (!r.ok && DEPOT.token && DEPOT.repo) r = await fetch('https://api.github.com' + contentsPath(x.fichier), { headers: { 'Authorization': 'Bearer ' + DEPOT.token, 'Accept': 'application/vnd.github.raw' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return new Uint8Array(await r.arrayBuffer());
+}
+function makeZip(files) {       // sans compression : PDF et images sont déjà compressés
+  const parts = [], dir = []; let off = 0;
+  const rec = (size, vals) => { const u = new Uint8Array(size), v = new DataView(u.buffer); for (const [p, n, val] of vals) n === 2 ? v.setUint16(p, val, true) : v.setUint32(p, val, true); return u; };
+  for (const [name, data] of files) {
+    let c = -1;
+    for (const byte of data) { c ^= byte; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+    c = ~c >>> 0;
+    const n = new TextEncoder().encode(name);
+    const common = p => [[p, 2, 20], [p + 2, 2, 0x800], [p + 8, 2, 33], [p + 10, 4, c], [p + 14, 4, data.length], [p + 18, 4, data.length], [p + 22, 2, n.length]];
+    parts.push(rec(30, [[0, 4, 0x04034b50], ...common(4)]), n, data);
+    dir.push(rec(46, [[0, 4, 0x02014b50], [4, 2, 20], ...common(6), [42, 4, off]]), n);
+    off += 30 + n.length + data.length;
+  }
+  const size = dir.reduce((a, u) => a + u.length, 0);
+  return new Blob([...parts, ...dir, rec(22, [[0, 4, 0x06054b50], [8, 2, files.length], [10, 2, files.length], [12, 4, size], [16, 4, off]])], { type: 'application/zip' });
+}
+async function zipSel() {
+  const files = selected();
+  if (!files.length) return;
+  try {
+    const out = [];
+    for (const [k, x] of files.entries()) { showLoading('Préparation du zip…', k / files.length); out.push([x.fichier.split('/').pop(), await fileBytes(x)]); }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(makeZip(out)); a.download = (HDIR.split('/').pop() || 'partitions') + '.zip';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    hideLoading(); endSel();
+  } catch (e) { hideLoading(); toast('Téléchargement impossible : ' + e.message, 4000); }
+}
+$('#hFs').onclick = toggleFullscreen;
+
+// ---- Images du dépôt pour l'assemblage
+$('#aRepo').onclick = () => {
+  const box = $('#repoList'); box.replaceChildren();
+  const imgs = LIST.filter(x => IMG_RE.test(x.fichier));
+  if (!imgs.length) { toast('Aucune image dans le dépôt.'); return; }
+  for (const x of imgs) {
+    const l = document.createElement('label'), c = document.createElement('input'), t = document.createElement('span');
+    c.type = 'checkbox'; c.className = 'pick'; c.value = x.fichier; t.textContent = x.fichier; l.append(c, t); box.append(l);
+  }
+  const add = document.createElement('button'); add.type = 'button'; add.textContent = 'Ajouter';
+  add.onclick = async () => {
+    const chosen = [...box.querySelectorAll('input:checked')].map(c => imgs.find(x => x.fichier === c.value));
+    try {
+      const got = [];
+      for (const [k, x] of chosen.entries()) {
+        showLoading('Chargement…', k / chosen.length);
+        got.push(new File([await fileBytes(x)], x.fichier.split('/').pop(), { type: mimeOf(x.fichier) }));
+      }
+      hideLoading(); box.replaceChildren(); addImages(got);
+    } catch (e) { hideLoading(); toast('Téléchargement impossible : ' + e.message, 4000); }
+  };
+  box.append(add);
+};
+function addImages(files) {
+  ASM = ASM.concat(files.filter(f => IMG_RE.test(f.name))).sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' }));
+  renderAsm();
+}
+
 // ---- Assemblage d'images en PDF
 let ASM = [];
 function renderAsm() {
@@ -1418,16 +1595,12 @@ function renderAsm() {
     del.onclick = () => { ASM.splice(k, 1); renderAsm(); };
     li.append(t, del); ul.append(li);
   });
-  $('#aGo').hidden = !ASM.length; $('#aChoose').hidden = !!ASM.length;
+  $('#aGo').hidden = !ASM.length;
 }
-$('#hPdf').onclick = () => { ASM = []; $('#aJpg').checked = $('#aCrop').checked = true; renderAsm(); $('#asm').hidden = false; };
+$('#hPdf').onclick = () => { ASM = []; $('#repoList').replaceChildren(); $('#aJpg').checked = $('#aCrop').checked = true; renderAsm(); $('#asm').hidden = false; };
 $('#aCancel').onclick = () => { ASM = []; $('#asm').hidden = true; };
 $('#aChoose').onclick = () => $('#asmPick').click();
-$('#asmPick').onchange = e => {
-  ASM = [...e.target.files].filter(f => IMG_RE.test(f.name))
-    .sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' }));
-  e.target.value = ''; renderAsm();
-};
+$('#asmPick').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addImages(f); };
 $('#aGo').onclick = async () => {
   enterFs();
   const files = ASM.slice(), jpg = $('#aJpg').checked, crop = $('#aCrop').checked;
@@ -1773,7 +1946,7 @@ syncOptions(); updateUI();
 </script>
 <script>
 (() => {
-const D = {"Chargement de la liste…": ["Načítání seznamu…", "Loading the list…"], "Vitesse": ["Rychlost", "Speed"], "Chargement…": ["Načítání…", "Loading…"], "Marges": ["Okraje", "Margins"], "Choisir des images": ["Vybrat obrázky", "Choose images"], "Annuler": ["Zrušit", "Cancel"], "Signets": ["Záložky", "Bookmarks"], "Fermer": ["Zavřít", "Close"], "Options": ["Možnosti", "Options"], "Affichage": ["Zobrazení", "Display"], "Mode livre (en paysage)": ["Režim knihy (na šířku)", "Book mode (landscape)"], "Pages en paysage :": ["Stran na šířku:", "Pages in landscape:"], "1 page": ["1 strana", "1 page"], "2 pages": ["2 strany", "2 pages"], "Défilement vertical (en portrait)": ["Svislé posouvání (na výšku)", "Vertical scrolling (portrait)"], "Supprimer les marges automatiquement": ["Automaticky odstranit okraje", "Remove margins automatically"], "Marge conservée autour de la musique": ["Okraj ponechaný kolem not", "Margin kept around the music"], "Recalculer les marges de cette partition": ["Přepočítat okraje těchto not", "Recalculate this score’s margins"], "Touches du clavier": ["Klávesy", "Keyboard keys"], "Rétablir les touches par défaut": ["Obnovit výchozí klávesy", "Restore default keys"], "Les flèches gauche et droite tournent aussi les pages.": ["Šipky vlevo a vpravo také otáčejí stránky.", "Left and right arrows also turn pages."], "Commandes masquées": ["Skryté ovládání", "Hidden controls"], "Les commandes du haut disparaissent dès qu’on tourne une page. Pour les faire revenir : touche Échap sur PC, double clic ou double toucher sur écran tactile. En défilement vertical, elles restent affichées.": ["Horní ovládání zmizí po otočení stránky. Vrátíte je klávesou Esc na PC, dvojklikem nebo dvojitým klepnutím. Při svislém posouvání zůstává zobrazené.", "The top controls disappear when you turn a page. To bring them back: Esc on a PC, double click or double tap. In vertical scrolling they stay visible."], "Écran tactile : toucher le côté droit tourne la page en avant, le côté gauche revient en arrière.": ["Dotyková obrazovka: klepnutí vpravo otočí dopředu, vlevo dozadu.", "Touch screen: tap the right side to go forward, the left side to go back."], "Sur PC, le bouton « plein écran » utilise le mode plein écran du navigateur, que la touche Échap quitte aussitôt (les commandes réapparaissent alors). Pour garder le plein écran et utiliser Échap, appuyez plutôt sur F11.": ["Na PC používá tlačítko celé obrazovky režim prohlížeče, který klávesa Esc ukončí (ovládání se vrátí). Chcete-li zůstat na celé obrazovce a používat Esc, stiskněte F11.", "On a PC the full screen button uses the browser’s mode, which Esc leaves at once (the controls reappear). To stay in full screen and use Esc, press F11 instead."], "Choix de la partition": ["Výběr not", "Choose a score"], "Changer d’instrument": ["Změnit nástroj", "Change instrument"], "Envoyer une nouvelle partition dans le dépôt": ["Nahrát nové noty do repozitáře", "Upload a new score to the repository"], "Envoyer une nouvelle partition": ["Nahrát nové noty", "Upload a new score"], "Assembler des images en PDF": ["Spojit obrázky do PDF", "Combine images into a PDF"], "Ouvrir un fichier de cet appareil…": ["Otevřít soubor z tohoto zařízení…", "Open a file from this device…"], "Ouvrir un fichier de cet appareil": ["Otevřít soubor z tohoto zařízení", "Open a file from this device"], "Rechercher une partition…": ["Hledat noty…", "Search for a score…"], "Rechercher une partition": ["Hledat noty", "Search for a score"], "Commandes": ["Ovládání", "Controls"], "Signets du PDF ou pages": ["Záložky PDF nebo stránky", "PDF bookmarks or pages"], "Choisir une autre partition": ["Vybrat jiné noty", "Choose another score"], "Partitions": ["Noty", "Scores"], "Masquer ou afficher les commandes": ["Skrýt nebo zobrazit ovládání", "Hide or show controls"], "Envoyer vers le dépôt": ["Nahrát do repozitáře", "Send to repository"], "Partition": ["Noty", "Score"], "Filtrer les signets…": ["Filtrovat záložky…", "Filter bookmarks…"], "Filtrer les signets": ["Filtrovat záložky", "Filter bookmarks"], "Pages affichées en paysage": ["Stránky na šířku", "Pages shown in landscape"], "Aide": ["Nápověda", "Help"], "Langue": ["Jazyk", "Language"], "Lecture / pause (tourner ou défiler automatiquement)": ["Přehrát / pauza (automatické otáčení či posun)", "Play / pause (auto turn or scroll)"], "Revenir à la première page": ["Zpět na první stránku", "Back to first page"], "Première page": ["První stránka", "First page"], "Page suivante": ["Další stránka", "Next page"], "Page précédente": ["Předchozí stránka", "Previous page"], "Accélérer": ["Zrychlit", "Faster"], "Ralentir": ["Zpomalit", "Slower"], "Plein écran": ["Celá obrazovka", "Full screen"], "Barre espace": ["Mezerník", "Space bar"], "Entrée": ["Enter", "Enter"], "Flèche haut": ["Šipka nahoru", "Up arrow"], "Flèche bas": ["Šipka dolů", "Down arrow"], "Flèche gauche": ["Šipka vlevo", "Left arrow"], "Flèche droite": ["Šipka vpravo", "Right arrow"], "Début": ["Home", "Home"], "Retour arrière": ["Backspace", "Backspace"], "Tabulation": ["Tabulátor", "Tab"], "Pause": ["Pauza", "Pause"], "Lecture": ["Přehrát", "Play"], "Lecture des pages… {}": ["Čtení stránek… {}", "Reading pages… {}"], "Analyse des marges… {}": ["Analýza okrajů… {}", "Analysing margins… {}"], "Analyse des marges…": ["Analýza okrajů…", "Analysing margins…"], "Signets du PDF : choisir une chanson ou un chapitre": ["Záložky PDF: vyberte skladbu nebo kapitolu", "PDF bookmarks: choose a piece or chapter"], "Aller directement à une page": ["Přejít na stránku", "Go to a page"], "Document d’une seule page": ["Dokument má jednu stránku", "Single-page document"], "Première page ({})": ["První stránka ({})", "First page ({})"], "Page précédente ({})": ["Předchozí stránka ({})", "Previous page ({})"], "Page suivante ({})": ["Další stránka ({})", "Next page ({})"], "Arrêter le défilement automatique ({})": ["Zastavit automatický posun ({})", "Stop auto scrolling ({})"], "Lancer le défilement automatique ({})": ["Spustit automatický posun ({})", "Start auto scrolling ({})"], "Plein écran ({})": ["Celá obrazovka ({})", "Full screen ({})"], "Plus vite : {} — moins vite : {}": ["Rychleji: {} — pomaleji: {}", "Faster: {} — slower: {}"], "1 écran / {} s": ["1 obrazovka / {} s", "1 screen / {} s"], "Vitesse {}/20 : {}": ["Rychlost {}/20: {}", "Speed {}/20: {}"], "Pas d’autre fichier dans la liste.": ["V seznamu není další soubor.", "No other file in the list."], "Dernier fichier de ce dossier.": ["Poslední soubor ve složce.", "Last file in this folder."], "Premier fichier de ce dossier.": ["První soubor ve složce.", "First file in this folder."], "(sans titre)": ["(bez názvu)", "(untitled)"], "Aller à la page": ["Přejít na stránku", "Go to page"], "Page {}": ["Stránka {}", "Page {}"], "Ce navigateur ne peut pas empêcher la mise en veille de l’écran.": ["Tento prohlížeč neumí zabránit zhasnutí obrazovky.", "This browser cannot keep the screen awake."], "Le plein écran n’est pas disponible ici (essayez F11).": ["Celá obrazovka zde není dostupná (zkuste F11).", "Full screen is not available here (try F11)."], "Plein écran refusé par le navigateur (essayez F11).": ["Prohlížeč odmítl celou obrazovku (zkuste F11).", "The browser refused full screen (try F11)."], "Plein écran refusé par le navigateur.": ["Prohlížeč odmítl celou obrazovku.", "The browser refused full screen."], "Appuyez sur une touche…": ["Stiskněte klávesu…", "Press a key…"], "Ouvrez d’abord une partition.": ["Nejprve otevřete noty.", "Open a score first."], "Marges recalculées": ["Okraje přepočítány", "Margins recalculated"], "Chargement… {} %": ["Načítání… {} %", "Loading… {} %"], "Chargement de la partition…": ["Načítání not…", "Loading the score…"], "La bibliothèque PDF.js n’a pas pu être chargée (connexion Internet requise, ou fichiers dans le dossier lib/).": ["Knihovnu PDF.js se nepodařilo načíst (je nutný internet nebo soubory ve složce lib/).", "The PDF.js library could not be loaded (internet needed, or files in the lib/ folder)."], "Nouvelle tentative ({}/3)…": ["Nový pokus ({}/3)…", "Retrying ({}/3)…"], "Impossible d’ouvrir cette partition : {}": ["Noty nelze otevřít: {}", "Cannot open this score: {}"], "délai dépassé ({})": ["vypršel časový limit ({})", "timed out ({})"], "ouverture du PDF": ["otevírání PDF", "opening the PDF"], "Dossier : {}": ["Složka: {}", "Folder: {}"], "↑ Dossier parent": ["↑ Nadřazená složka", "↑ Parent folder"], "1 fichier": ["1 soubor", "1 file"], "{} fichier": ["{} soubor", "{} file"], "{} fichiers": ["souborů: {}", "{} files"], "{} Ko": ["{} kB", "{} KB"], "{} Mo": ["{} MB", "{} MB"], "Télécharger cette partition": ["Stáhnout tyto noty", "Download this score"], "Télécharger {}": ["Stáhnout {}", "Download {}"], "Effacer cette partition du dépôt": ["Smazat noty z repozitáře", "Delete this score from the repository"], "Effacer {}": ["Smazat {}", "Delete {}"], "Aucune partition ne correspond à la recherche.": ["Hledání neodpovídají žádné noty.", "No score matches your search."], "Aucune partition dans le dossier Partitions pour le moment.": ["Ve složce Partitions zatím nejsou žádné noty.", "No score in the Partitions folder yet."], "La liste des partitions n’a pas pu être chargée (Partitions/index.json). Si vous ouvrez ce fichier directement depuis votre disque, utilisez le bouton ci-dessous.": ["Seznam not se nepodařilo načíst (Partitions/index.json). Otevíráte-li soubor přímo z disku, použijte tlačítko pro otevření souboru.", "The score list could not be loaded (Partitions/index.json). If you open this file from your disk, use the open file button."], "Touchez la partition pour passer en plein écran.": ["Klepnutím na noty přejdete na celou obrazovku.", "Tap the score to go full screen."], "Retirer de la liste": ["Odebrat ze seznamu", "Remove from list"], "Retirer {}": ["Odebrat {}", "Remove {}"], "Assemblage {}…": ["Spojování {}…", "Assembling {}…"], "Assemblage impossible : {}": ["Spojení se nezdařilo: {}", "Assembly failed: {}"], "ce navigateur exige l’option JPG": ["tento prohlížeč vyžaduje volbu JPG", "this browser requires the JPG option"], "Masquer le jeton": ["Skrýt token", "Hide token"], "Afficher le jeton": ["Zobrazit token", "Show token"], "Accès au dépôt GitHub": ["Přístup k repozitáři GitHub", "GitHub repository access"], "Pour envoyer ou effacer des partitions, le site a besoin d’un jeton GitHub limité à ce dépôt, avec la permission « Contents » en lecture et écriture (GitHub → Settings → Developer settings → Fine-grained tokens). Le jeton est conservé uniquement dans ce navigateur.": ["K nahrávání a mazání not potřebuje web token GitHub omezený na tento repozitář s oprávněním „Contents“ pro čtení i zápis (GitHub → Settings → Developer settings → Fine-grained tokens). Token se ukládá jen v tomto prohlížeči.", "To upload or delete scores, the site needs a GitHub token limited to this repository, with read and write “Contents” permission (GitHub → Settings → Developer settings → Fine-grained tokens). The token is kept only in this browser."], "Dépôt (propriétaire/nom)": ["Repozitář (vlastník/název)", "Repository (owner/name)"], "Jeton d’accès (token)": ["Přístupový token", "Access token"], "Enregistrer": ["Uložit", "Save"], "Dépôt ou jeton invalide.": ["Neplatný repozitář nebo token.", "Invalid repository or token."], "Jeton refusé ou expiré : il a été oublié. Réessayez avec un nouveau jeton.": ["Token byl odmítnut nebo vypršel a byl zapomenut. Zkuste nový.", "Token refused or expired: it has been forgotten. Try a new one."], "Accès refusé : le jeton doit avoir la permission « Contents » en lecture et écriture sur ce dépôt (ou la limite d’appels GitHub est atteinte).": ["Přístup odepřen: token potřebuje oprávnění „Contents“ pro čtení i zápis (nebo je vyčerpán limit GitHubu).", "Access denied: the token needs read and write “Contents” permission (or the GitHub rate limit is reached)."], "Dépôt introuvable : vérifiez le nom (propriétaire/nom) et que le jeton a accès à ce dépôt. Il vous sera redemandé.": ["Repozitář nenalezen: zkontrolujte název a přístup tokenu. Budete dotázáni znovu.", "Repository not found: check the name and the token’s access. You will be asked again."], "GitHub a refusé l’opération ({}). Réessayez.": ["GitHub operaci odmítl ({}). Zkuste to znovu.", "GitHub refused the operation ({}). Try again."], "Échec : {}": ["Chyba: {}", "Failed: {}"], "Choisissez un fichier PDF, JPG, PNG ou WEBP.": ["Vyberte soubor PDF, JPG, PNG nebo WEBP.", "Choose a PDF, JPG, PNG or WEBP file."], "Dossier actuel : {}": ["Aktuální složka: {}", "Current folder: {}"], "Partitions (racine)": ["Partitions (kořen)", "Partitions (root)"], "Nom du fichier": ["Název souboru", "File name"], "Créer un dossier (facultatif)": ["Vytvořit složku (nepovinné)", "Create a folder (optional)"], "Nom du nouveau dossier": ["Název nové složky", "New folder name"], "Envoyer": ["Nahrát", "Upload"], "Vérification du dépôt…": ["Kontrola repozitáře…", "Checking the repository…"], "Ce fichier existe déjà": ["Soubor již existuje", "This file already exists"], "Un fichier « {} » est déjà présent dans le dépôt.": ["Soubor „{}“ už v repozitáři je.", "A file “{}” is already in the repository."], "Remplacer le fichier en ligne": ["Nahradit soubor online", "Replace the online file"], "Changer le nom": ["Změnit název", "Change the name"], "Nouveau nom": ["Nový název", "New name"], "Utiliser ce nom": ["Použít tento název", "Use this name"], "Envoi en cours…": ["Nahrávání…", "Uploading…"], "« {} » est envoyée.": ["„{}“ nahráno.", "“{}” uploaded."], "« {} » est envoyée. La liste en ligne sera à jour dans 1 à 2 minutes (le temps que GitHub republie le site).": ["„{}“ nahráno. Seznam online se aktualizuje za 1–2 minuty.", "“{}” uploaded. The online list will update in 1 to 2 minutes."], "Téléchargement impossible : {}": ["Stažení se nezdařilo: {}", "Download failed: {}"], "Téléchargement impossible.": ["Stažení se nezdařilo.", "Download failed."], "Effacer cette partition ?": ["Smazat tyto noty?", "Delete this score?"], "« {} » sera supprimée du dépôt GitHub, donc du site. Elle restera récupérable dans l’historique git du dépôt.": ["„{}“ bude smazáno z repozitáře i z webu. Zůstane obnovitelné z historie gitu.", "“{}” will be removed from the repository and the site. It can be recovered from the git history."], "Effacer": ["Smazat", "Delete"], "Suppression en cours…": ["Mazání…", "Deleting…"], "ce fichier n’est plus dans le dépôt": ["soubor už v repozitáři není", "this file is no longer in the repository"], "« {} » est effacée. La liste en ligne sera à jour dans 1 à 2 minutes.": ["„{}“ smazáno. Seznam online se aktualizuje za 1–2 minuty.", "“{}” deleted. The online list will update in 1 to 2 minutes."], "Clarinette": ["Klarinet", "Clarinet"], "Flûte": ["Flétna", "Flute"], "Guitare": ["Kytara", "Guitar"], "Saxo": ["Saxofon", "Sax"], "Changement de site indisponible en ouvrant le fichier localement.": ["Při lokálním otevření nelze web změnit.", "Switching sites is unavailable when the file is opened locally."]};
+const D = {"du dépôt": ["z repozitáře", "from repository"], "Sortir du plein écran": ["Ukončit celou obrazovku", "Exit full screen"], "Organiser": ["Uspořádat", "Organise"], "Quitter la sélection": ["Ukončit výběr", "Leave selection"], "Sélectionner {}": ["Vybrat {}", "Select {}"], "Déplacer": ["Přesunout", "Move"], "Télécharger": ["Stáhnout", "Download"], "Nouveau dossier": ["Nová složka", "New folder"], "Déplacer ici": ["Přesunout sem", "Move here"], "Créer": ["Vytvořit", "Create"], "Aucun fichier sélectionné.": ["Není vybrán žádný soubor.", "No file selected."], "Des fichiers du même nom sont présents dans ce dossier.": ["V této složce jsou soubory se stejným názvem.", "Files with the same name are in this folder."], "Remplacer": ["Nahradit", "Replace"], "Déplacement en cours…": ["Přesouvání…", "Moving…"], "Fichiers déplacés. La liste en ligne sera à jour dans 1 à 2 minutes.": ["Soubory přesunuty. Seznam online se aktualizuje za 1–2 minuty.", "Files moved. The online list will update in 1 to 2 minutes."], "Effacer la sélection ?": ["Smazat výběr?", "Delete the selection?"], "Fichiers effacés. La liste en ligne sera à jour dans 1 à 2 minutes.": ["Soubory smazány. Seznam online se aktualizuje za 1–2 minuty.", "Files deleted. The online list will update in 1 to 2 minutes."], "Préparation du zip…": ["Příprava zipu…", "Preparing the zip…"], "Ajouter": ["Přidat", "Add"], "Aucune image dans le dépôt.": ["V repozitáři nejsou žádné obrázky.", "No image in the repository."], "Chargement de la liste…": ["Načítání seznamu…", "Loading the list…"], "Vitesse": ["Rychlost", "Speed"], "Chargement…": ["Načítání…", "Loading…"], "Marges": ["Okraje", "Margins"], "Choisir des images": ["Vybrat obrázky", "Choose images"], "Annuler": ["Zrušit", "Cancel"], "Signets": ["Záložky", "Bookmarks"], "Fermer": ["Zavřít", "Close"], "Options": ["Možnosti", "Options"], "Affichage": ["Zobrazení", "Display"], "Mode livre (en paysage)": ["Režim knihy (na šířku)", "Book mode (landscape)"], "Pages en paysage :": ["Stran na šířku:", "Pages in landscape:"], "1 page": ["1 strana", "1 page"], "2 pages": ["2 strany", "2 pages"], "Défilement vertical (en portrait)": ["Svislé posouvání (na výšku)", "Vertical scrolling (portrait)"], "Supprimer les marges automatiquement": ["Automaticky odstranit okraje", "Remove margins automatically"], "Marge conservée autour de la musique": ["Okraj ponechaný kolem not", "Margin kept around the music"], "Recalculer les marges de cette partition": ["Přepočítat okraje těchto not", "Recalculate this score’s margins"], "Touches du clavier": ["Klávesy", "Keyboard keys"], "Rétablir les touches par défaut": ["Obnovit výchozí klávesy", "Restore default keys"], "Les flèches gauche et droite tournent aussi les pages.": ["Šipky vlevo a vpravo také otáčejí stránky.", "Left and right arrows also turn pages."], "Commandes masquées": ["Skryté ovládání", "Hidden controls"], "Les commandes du haut disparaissent dès qu’on tourne une page. Pour les faire revenir : touche Échap sur PC, double clic ou double toucher sur écran tactile. En défilement vertical, elles restent affichées.": ["Horní ovládání zmizí po otočení stránky. Vrátíte je klávesou Esc na PC, dvojklikem nebo dvojitým klepnutím. Při svislém posouvání zůstává zobrazené.", "The top controls disappear when you turn a page. To bring them back: Esc on a PC, double click or double tap. In vertical scrolling they stay visible."], "Écran tactile : toucher le côté droit tourne la page en avant, le côté gauche revient en arrière.": ["Dotyková obrazovka: klepnutí vpravo otočí dopředu, vlevo dozadu.", "Touch screen: tap the right side to go forward, the left side to go back."], "Sur PC, le bouton « plein écran » utilise le mode plein écran du navigateur, que la touche Échap quitte aussitôt (les commandes réapparaissent alors). Pour garder le plein écran et utiliser Échap, appuyez plutôt sur F11.": ["Na PC používá tlačítko celé obrazovky režim prohlížeče, který klávesa Esc ukončí (ovládání se vrátí). Chcete-li zůstat na celé obrazovce a používat Esc, stiskněte F11.", "On a PC the full screen button uses the browser’s mode, which Esc leaves at once (the controls reappear). To stay in full screen and use Esc, press F11 instead."], "Choix de la partition": ["Výběr not", "Choose a score"], "Changer d’instrument": ["Změnit nástroj", "Change instrument"], "Envoyer une nouvelle partition dans le dépôt": ["Nahrát nové noty do repozitáře", "Upload a new score to the repository"], "Envoyer une nouvelle partition": ["Nahrát nové noty", "Upload a new score"], "Assembler des images en PDF": ["Spojit obrázky do PDF", "Combine images into a PDF"], "Ouvrir un fichier de cet appareil…": ["Otevřít soubor z tohoto zařízení…", "Open a file from this device…"], "Ouvrir un fichier de cet appareil": ["Otevřít soubor z tohoto zařízení", "Open a file from this device"], "Rechercher une partition…": ["Hledat noty…", "Search for a score…"], "Rechercher une partition": ["Hledat noty", "Search for a score"], "Commandes": ["Ovládání", "Controls"], "Signets du PDF ou pages": ["Záložky PDF nebo stránky", "PDF bookmarks or pages"], "Choisir une autre partition": ["Vybrat jiné noty", "Choose another score"], "Partitions": ["Noty", "Scores"], "Masquer ou afficher les commandes": ["Skrýt nebo zobrazit ovládání", "Hide or show controls"], "Envoyer vers le dépôt": ["Nahrát do repozitáře", "Send to repository"], "Partition": ["Noty", "Score"], "Filtrer les signets…": ["Filtrovat záložky…", "Filter bookmarks…"], "Filtrer les signets": ["Filtrovat záložky", "Filter bookmarks"], "Pages affichées en paysage": ["Stránky na šířku", "Pages shown in landscape"], "Aide": ["Nápověda", "Help"], "Langue": ["Jazyk", "Language"], "Lecture / pause (tourner ou défiler automatiquement)": ["Přehrát / pauza (automatické otáčení či posun)", "Play / pause (auto turn or scroll)"], "Revenir à la première page": ["Zpět na první stránku", "Back to first page"], "Première page": ["První stránka", "First page"], "Page suivante": ["Další stránka", "Next page"], "Page précédente": ["Předchozí stránka", "Previous page"], "Accélérer": ["Zrychlit", "Faster"], "Ralentir": ["Zpomalit", "Slower"], "Plein écran": ["Celá obrazovka", "Full screen"], "Barre espace": ["Mezerník", "Space bar"], "Entrée": ["Enter", "Enter"], "Flèche haut": ["Šipka nahoru", "Up arrow"], "Flèche bas": ["Šipka dolů", "Down arrow"], "Flèche gauche": ["Šipka vlevo", "Left arrow"], "Flèche droite": ["Šipka vpravo", "Right arrow"], "Début": ["Home", "Home"], "Retour arrière": ["Backspace", "Backspace"], "Tabulation": ["Tabulátor", "Tab"], "Pause": ["Pauza", "Pause"], "Lecture": ["Přehrát", "Play"], "Lecture des pages… {}": ["Čtení stránek… {}", "Reading pages… {}"], "Analyse des marges… {}": ["Analýza okrajů… {}", "Analysing margins… {}"], "Analyse des marges…": ["Analýza okrajů…", "Analysing margins…"], "Signets du PDF : choisir une chanson ou un chapitre": ["Záložky PDF: vyberte skladbu nebo kapitolu", "PDF bookmarks: choose a piece or chapter"], "Aller directement à une page": ["Přejít na stránku", "Go to a page"], "Document d’une seule page": ["Dokument má jednu stránku", "Single-page document"], "Première page ({})": ["První stránka ({})", "First page ({})"], "Page précédente ({})": ["Předchozí stránka ({})", "Previous page ({})"], "Page suivante ({})": ["Další stránka ({})", "Next page ({})"], "Arrêter le défilement automatique ({})": ["Zastavit automatický posun ({})", "Stop auto scrolling ({})"], "Lancer le défilement automatique ({})": ["Spustit automatický posun ({})", "Start auto scrolling ({})"], "Plein écran ({})": ["Celá obrazovka ({})", "Full screen ({})"], "Plus vite : {} — moins vite : {}": ["Rychleji: {} — pomaleji: {}", "Faster: {} — slower: {}"], "1 écran / {} s": ["1 obrazovka / {} s", "1 screen / {} s"], "Vitesse {}/20 : {}": ["Rychlost {}/20: {}", "Speed {}/20: {}"], "Pas d’autre fichier dans la liste.": ["V seznamu není další soubor.", "No other file in the list."], "Dernier fichier de ce dossier.": ["Poslední soubor ve složce.", "Last file in this folder."], "Premier fichier de ce dossier.": ["První soubor ve složce.", "First file in this folder."], "(sans titre)": ["(bez názvu)", "(untitled)"], "Aller à la page": ["Přejít na stránku", "Go to page"], "Page {}": ["Stránka {}", "Page {}"], "Ce navigateur ne peut pas empêcher la mise en veille de l’écran.": ["Tento prohlížeč neumí zabránit zhasnutí obrazovky.", "This browser cannot keep the screen awake."], "Le plein écran n’est pas disponible ici (essayez F11).": ["Celá obrazovka zde není dostupná (zkuste F11).", "Full screen is not available here (try F11)."], "Plein écran refusé par le navigateur (essayez F11).": ["Prohlížeč odmítl celou obrazovku (zkuste F11).", "The browser refused full screen (try F11)."], "Plein écran refusé par le navigateur.": ["Prohlížeč odmítl celou obrazovku.", "The browser refused full screen."], "Appuyez sur une touche…": ["Stiskněte klávesu…", "Press a key…"], "Ouvrez d’abord une partition.": ["Nejprve otevřete noty.", "Open a score first."], "Marges recalculées": ["Okraje přepočítány", "Margins recalculated"], "Chargement… {} %": ["Načítání… {} %", "Loading… {} %"], "Chargement de la partition…": ["Načítání not…", "Loading the score…"], "La bibliothèque PDF.js n’a pas pu être chargée (connexion Internet requise, ou fichiers dans le dossier lib/).": ["Knihovnu PDF.js se nepodařilo načíst (je nutný internet nebo soubory ve složce lib/).", "The PDF.js library could not be loaded (internet needed, or files in the lib/ folder)."], "Nouvelle tentative ({}/3)…": ["Nový pokus ({}/3)…", "Retrying ({}/3)…"], "Impossible d’ouvrir cette partition : {}": ["Noty nelze otevřít: {}", "Cannot open this score: {}"], "délai dépassé ({})": ["vypršel časový limit ({})", "timed out ({})"], "ouverture du PDF": ["otevírání PDF", "opening the PDF"], "Dossier : {}": ["Složka: {}", "Folder: {}"], "↑ Dossier parent": ["↑ Nadřazená složka", "↑ Parent folder"], "1 fichier": ["1 soubor", "1 file"], "{} fichier": ["{} soubor", "{} file"], "{} fichiers": ["souborů: {}", "{} files"], "{} Ko": ["{} kB", "{} KB"], "{} Mo": ["{} MB", "{} MB"], "Télécharger cette partition": ["Stáhnout tyto noty", "Download this score"], "Télécharger {}": ["Stáhnout {}", "Download {}"], "Effacer cette partition du dépôt": ["Smazat noty z repozitáře", "Delete this score from the repository"], "Effacer {}": ["Smazat {}", "Delete {}"], "Aucune partition ne correspond à la recherche.": ["Hledání neodpovídají žádné noty.", "No score matches your search."], "Aucune partition dans le dossier Partitions pour le moment.": ["Ve složce Partitions zatím nejsou žádné noty.", "No score in the Partitions folder yet."], "La liste des partitions n’a pas pu être chargée (Partitions/index.json). Si vous ouvrez ce fichier directement depuis votre disque, utilisez le bouton ci-dessous.": ["Seznam not se nepodařilo načíst (Partitions/index.json). Otevíráte-li soubor přímo z disku, použijte tlačítko pro otevření souboru.", "The score list could not be loaded (Partitions/index.json). If you open this file from your disk, use the open file button."], "Touchez la partition pour passer en plein écran.": ["Klepnutím na noty přejdete na celou obrazovku.", "Tap the score to go full screen."], "Retirer de la liste": ["Odebrat ze seznamu", "Remove from list"], "Retirer {}": ["Odebrat {}", "Remove {}"], "Assemblage {}…": ["Spojování {}…", "Assembling {}…"], "Assemblage impossible : {}": ["Spojení se nezdařilo: {}", "Assembly failed: {}"], "ce navigateur exige l’option JPG": ["tento prohlížeč vyžaduje volbu JPG", "this browser requires the JPG option"], "Masquer le jeton": ["Skrýt token", "Hide token"], "Afficher le jeton": ["Zobrazit token", "Show token"], "Accès au dépôt GitHub": ["Přístup k repozitáři GitHub", "GitHub repository access"], "Pour envoyer ou effacer des partitions, le site a besoin d’un jeton GitHub limité à ce dépôt, avec la permission « Contents » en lecture et écriture (GitHub → Settings → Developer settings → Fine-grained tokens). Le jeton est conservé uniquement dans ce navigateur.": ["K nahrávání a mazání not potřebuje web token GitHub omezený na tento repozitář s oprávněním „Contents“ pro čtení i zápis (GitHub → Settings → Developer settings → Fine-grained tokens). Token se ukládá jen v tomto prohlížeči.", "To upload or delete scores, the site needs a GitHub token limited to this repository, with read and write “Contents” permission (GitHub → Settings → Developer settings → Fine-grained tokens). The token is kept only in this browser."], "Dépôt (propriétaire/nom)": ["Repozitář (vlastník/název)", "Repository (owner/name)"], "Jeton d’accès (token)": ["Přístupový token", "Access token"], "Enregistrer": ["Uložit", "Save"], "Dépôt ou jeton invalide.": ["Neplatný repozitář nebo token.", "Invalid repository or token."], "Jeton refusé ou expiré : il a été oublié. Réessayez avec un nouveau jeton.": ["Token byl odmítnut nebo vypršel a byl zapomenut. Zkuste nový.", "Token refused or expired: it has been forgotten. Try a new one."], "Accès refusé : le jeton doit avoir la permission « Contents » en lecture et écriture sur ce dépôt (ou la limite d’appels GitHub est atteinte).": ["Přístup odepřen: token potřebuje oprávnění „Contents“ pro čtení i zápis (nebo je vyčerpán limit GitHubu).", "Access denied: the token needs read and write “Contents” permission (or the GitHub rate limit is reached)."], "Dépôt introuvable : vérifiez le nom (propriétaire/nom) et que le jeton a accès à ce dépôt. Il vous sera redemandé.": ["Repozitář nenalezen: zkontrolujte název a přístup tokenu. Budete dotázáni znovu.", "Repository not found: check the name and the token’s access. You will be asked again."], "GitHub a refusé l’opération ({}). Réessayez.": ["GitHub operaci odmítl ({}). Zkuste to znovu.", "GitHub refused the operation ({}). Try again."], "Échec : {}": ["Chyba: {}", "Failed: {}"], "Choisissez un fichier PDF, JPG, PNG ou WEBP.": ["Vyberte soubor PDF, JPG, PNG nebo WEBP.", "Choose a PDF, JPG, PNG or WEBP file."], "Dossier actuel : {}": ["Aktuální složka: {}", "Current folder: {}"], "Partitions (racine)": ["Partitions (kořen)", "Partitions (root)"], "Nom du fichier": ["Název souboru", "File name"], "Créer un dossier (facultatif)": ["Vytvořit složku (nepovinné)", "Create a folder (optional)"], "Nom du nouveau dossier": ["Název nové složky", "New folder name"], "Envoyer": ["Nahrát", "Upload"], "Vérification du dépôt…": ["Kontrola repozitáře…", "Checking the repository…"], "Ce fichier existe déjà": ["Soubor již existuje", "This file already exists"], "Un fichier « {} » est déjà présent dans le dépôt.": ["Soubor „{}“ už v repozitáři je.", "A file “{}” is already in the repository."], "Remplacer le fichier en ligne": ["Nahradit soubor online", "Replace the online file"], "Changer le nom": ["Změnit název", "Change the name"], "Nouveau nom": ["Nový název", "New name"], "Utiliser ce nom": ["Použít tento název", "Use this name"], "Envoi en cours…": ["Nahrávání…", "Uploading…"], "« {} » est envoyée.": ["„{}“ nahráno.", "“{}” uploaded."], "« {} » est envoyée. La liste en ligne sera à jour dans 1 à 2 minutes (le temps que GitHub republie le site).": ["„{}“ nahráno. Seznam online se aktualizuje za 1–2 minuty.", "“{}” uploaded. The online list will update in 1 to 2 minutes."], "Téléchargement impossible : {}": ["Stažení se nezdařilo: {}", "Download failed: {}"], "Téléchargement impossible.": ["Stažení se nezdařilo.", "Download failed."], "Effacer cette partition ?": ["Smazat tyto noty?", "Delete this score?"], "« {} » sera supprimée du dépôt GitHub, donc du site. Elle restera récupérable dans l’historique git du dépôt.": ["„{}“ bude smazáno z repozitáře i z webu. Zůstane obnovitelné z historie gitu.", "“{}” will be removed from the repository and the site. It can be recovered from the git history."], "Effacer": ["Smazat", "Delete"], "Suppression en cours…": ["Mazání…", "Deleting…"], "ce fichier n’est plus dans le dépôt": ["soubor už v repozitáři není", "this file is no longer in the repository"], "« {} » est effacée. La liste en ligne sera à jour dans 1 à 2 minutes.": ["„{}“ smazáno. Seznam online se aktualizuje za 1–2 minuty.", "“{}” deleted. The online list will update in 1 to 2 minutes."], "Clarinette": ["Klarinet", "Clarinet"], "Flûte": ["Flétna", "Flute"], "Guitare": ["Kytara", "Guitar"], "Saxo": ["Saxofon", "Sax"], "Changement de site indisponible en ouvrant le fichier localement.": ["Při lokálním otevření nelze web změnit.", "Switching sites is unavailable when the file is opened locally."]};
 const norm = t => t.replace(/\s+/g, ' ').trim();
 const R = Object.keys(D).filter(k => k.includes('{}'))
   .sort((a, b) => b.replace(/\{\}/g, '').length - a.replace(/\{\}/g, '').length)
@@ -1801,7 +1974,7 @@ function put(node, key, cur, set) {
 function walk(n) {
   if (n.nodeType === 3) {
     const p = n.parentElement;
-    if (!p || p.closest('script,style,#title,#asmList span,#mkList .t') || (p.closest('#list .t') && !n.nodeValue.startsWith('↑'))) return;
+    if (!p || p.closest('script,style,#title,#asmList span,#repoList span,#mkList .t') || (p.closest('#list .t') && !n.nodeValue.startsWith('↑'))) return;
     put(n, 'text', n.nodeValue, v => n.nodeValue = v);
   } else if (n.nodeType === 1) {
     for (const a of ATTR) if (n.hasAttribute(a)) put(n, a, n.getAttribute(a), v => n.setAttribute(a, v));
