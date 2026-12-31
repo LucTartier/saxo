@@ -1,4 +1,4 @@
-<!-- Lecteur de partitions de piano — version 1.82 — généré le 2026-12-31 à 11:52 UTC -->
+<!-- Lecteur de partitions de piano — version 1.83 — généré le 2026-12-31 à 12:18 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -275,6 +275,13 @@ body:has(#marks:not([hidden])) #bar{visibility:hidden}
   #bar{column-gap:.2rem}
   #bar .grp{gap:.12rem}
 }
+@media (orientation:portrait) and (min-width:600px){
+  .home-in{max-width:none}
+  .home-h{justify-content:space-between;width:100%}
+  .home-h .i{width:clamp(24px,3.8vw,40px);height:clamp(24px,3.8vw,40px)}
+  .home-h #hPdf svg{width:clamp(48px,7vw,74px);height:clamp(22px,3.2vw,34px)}
+  .home-h .langs{gap:.3rem}
+}
 </style>
 </head>
 <body class="home">
@@ -317,7 +324,7 @@ body:has(#marks:not([hidden])) #bar{visibility:hidden}
       <button type="button" id="hHelp" class="act help" title="Aide" aria-label="Aide">?</button><button type="button" id="hFs" class="act" title="Plein écran" aria-label="Plein écran"><svg class="i"><use id="hFsUse" href="#i-fs"/></svg></button></h1>
     <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
     <input id="upPick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
-    <div id="tools"><input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden><div id="selBtns" hidden></div><small class="ver">v1.82</small>
+    <div id="tools"><input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden><div id="selBtns" hidden></div><small class="ver">v1.83</small>
       <input type="checkbox" id="org" title="Organiser" aria-label="Organiser" hidden><button type="button" id="orgX" class="act" title="Quitter la sélection" aria-label="Quitter la sélection" hidden>✕</button></div>
     <p id="crumb" class="crumb" hidden></p>
     <ul id="list"></ul>
@@ -1957,7 +1964,7 @@ function iconBtn(icon, label, fn) {
 async function askName(isDir, path) {
   const old = path.split('/').pop(), key = (isDir ? 'd:' : 'f:') + path;
   const r = await dialog({ title: 'Renommer', fields: [{ id: 'n', label: isDir ? 'Nom du dossier' : 'Nom du fichier', value: PEND.get(key) || old, select: true }],
-    buttons: [{ label: 'OK', value: 'ok', primary: true }, { label: '↑', value: 'up' }, { label: 'Annuler', value: null }] });
+    buttons: [{ label: 'OK', value: 'ok', primary: true }, { label: 'Envoyer sur le dépôt', icon: 'i-up', value: 'up' }, { label: 'Annuler', value: null }] });
   let n = r.button && r.values.n.trim().replace(/[\\/]/g, '_').replace(/^\.+/, '');
   if (!n) return;
   if (!isDir && !DOC_RE.test(n)) n += old.match(DOC_RE)[0];
@@ -2472,6 +2479,7 @@ function dialog({ title, text, fields = [], buttons }) {
     };
     for (const b of buttons) {
       const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = b.label;
+      if (b.icon) { bt.title = b.label; bt.setAttribute('aria-label', b.label); bt.innerHTML = `<svg class="i"><use href="#${b.icon}"/></svg>`; }
       if (b.primary) bt.classList.add('primary'); if (b.danger) bt.classList.add('danger');
       bt.onclick = () => done(b.value); row.append(bt);
     }
