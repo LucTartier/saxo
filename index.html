@@ -2439,6 +2439,8 @@ function makePdf(pages, marks = []) {
 const DKEY = 'partitions.depot.v1';
 let DEPOT = { repo: '', token: '' };
 try { Object.assign(DEPOT, JSON.parse(localStorage.getItem(DKEY) || '{}')); } catch (e) {}
+// Le jeton est commun à tous les instruments, mais le dépôt est toujours celui du site affiché
+if (guessRepo()) DEPOT.repo = guessRepo();
 const saveDepot = () => { try { localStorage.setItem(DKEY, JSON.stringify(DEPOT)); } catch (e) {} };
 const LOCALDATA = new Map();     // PDF envoyés pendant cette session (le site met 1 à 2 minutes à se mettre à jour)
 
