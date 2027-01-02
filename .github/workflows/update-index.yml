@@ -44,11 +44,16 @@ jobs:
       - name: Générer Partitions/index.json
         run: |
           python3 - <<'PY'
-          import json, os
+          import json, os, time
 
           racine = 'Partitions'
           extensions = ('.pdf', '.jpg', '.jpeg', '.png', '.webp')
           fichiers = []
+          try:
+              with open(os.path.join(racine, 'index.json'), encoding='utf-8') as f:
+                  ancien = {e['fichier']: e.get('ajout', 0) for e in json.load(f)}
+          except (OSError, ValueError):
+              ancien = {}
           for dossier, sous_dossiers, noms in os.walk(racine):
               sous_dossiers.sort()
               for nom in noms:
@@ -60,6 +65,7 @@ jobs:
                       'fichier': rel,
                       'titre': os.path.splitext(nom)[0],
                       'taille': os.path.getsize(chemin),
+                      'ajout': ancien.get(rel, int(time.time() * 1000)),
                   })
 
           fichiers.sort(key=lambda f: f['fichier'].casefold())
