@@ -1,4 +1,4 @@
-<!-- Lecteur de partitions de piano — version 1.89 — généré le 2027-01-02 à 08:40 UTC -->
+<!-- Lecteur de partitions de piano — version 1.90 — généré le 2027-01-02 à 12:14 UTC -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -388,7 +388,7 @@ body:has(#marks:not([hidden])) #bar{visibility:hidden}
       <button type="button" id="hHelp" class="act help" title="Aide" aria-label="Aide">?</button><button type="button" id="hFs" class="act" title="Plein écran" aria-label="Plein écran"><svg class="i"><use id="hFsUse" href="#i-fs"/></svg></button></h1>
     <input id="filePick" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
     <input id="upPick" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" hidden>
-    <div id="tools"><input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden><div id="selBtns" hidden></div><button type="button" id="bUnstar" class="act star on" title="Désélectionner les partitions" aria-label="Désélectionner les partitions" hidden><svg class="i"><use href="#i-star"/></svg></button><button type="button" id="bSites" class="act" title="Sites internet" aria-label="Sites internet"><svg class="i"><use href="#i-web"/></svg></button><button type="button" id="bUrl" class="act" title="Coller le lien d’un PDF" aria-label="Coller le lien d’un PDF"><svg class="i"><use href="#i-link"/></svg></button><small class="ver">v1.89</small>
+    <div id="tools"><input id="filter" type="search" placeholder="Rechercher une partition…" autocomplete="off" aria-label="Rechercher une partition" hidden><div id="selBtns" hidden></div><button type="button" id="bUnstar" class="act star on" title="Désélectionner les partitions" aria-label="Désélectionner les partitions" hidden><svg class="i"><use href="#i-star"/></svg></button><button type="button" id="bSites" class="act" title="Sites internet" aria-label="Sites internet"><svg class="i"><use href="#i-web"/></svg></button><button type="button" id="bUrl" class="act" title="Coller le lien d’un PDF" aria-label="Coller le lien d’un PDF"><svg class="i"><use href="#i-link"/></svg></button><small class="ver">v1.90</small>
       <input type="checkbox" id="org" title="Organiser" aria-label="Organiser" hidden><button type="button" id="orgX" class="act" title="Quitter la sélection" aria-label="Quitter la sélection" hidden>✕</button></div>
     <p id="crumb" class="crumb" hidden></p>
     <ul id="list"></ul>
@@ -2506,6 +2506,15 @@ $('#bUrl').onclick = async () => {
     x: { fichier: (HDIR ? HDIR + '/' : '') + name, titre: name.replace(DOC_RE, '') } });
 };
 
+// ---- Partition affichée : les boutons se masquent après 15 s, comme avec le bouton n/total
+let idleSince = Date.now(), idleGen = -1;
+for (const type of ['pointerdown', 'input', 'keydown']) $('#bar').addEventListener(type, () => { idleSince = Date.now(); });
+setInterval(() => {
+  const busy = !S.doc || S.mini || !S.ctrl || ['#dlg', '#cmp', '#opt', '#marks', '#pl'].some(id => !$(id).hidden);
+  if (busy || S.gen !== idleGen) { idleSince = Date.now(); idleGen = S.gen; }
+  else if (Date.now() - idleSince >= 15000) setMini(true);
+}, 1000);
+
 // ---- Reprise de lecture : dernière page et vitesse de chaque partition
 function reprises() { try { return JSON.parse(localStorage.getItem('partitions.reprise')) || {}; } catch (e) { return {}; } }
 function remember() {
@@ -2610,14 +2619,14 @@ function renderPl() {
   for (const f of PL.files) {
     const li = document.createElement('li'), t = document.createElement('span');
     li.item = f; t.className = 'drag'; t.textContent = '≡ ' + f.split('/').pop();
-    sortable(t, li, order => { PL.files = order; });
+    sortable(t, li, order => { PL.files = order; plState(); });
     li.append(t, trashBtn('Retirer de la liste', () => { PL.files = PL.files.filter(x => x !== f); renderPl(); }));
     ul.append(li);
   }
 }
 var PLAY = null;
 function plState() {                 // Démarrer et Envoyer ne s'activent qu'avec un nom
-  for (const b of [$('#plGo'), $('#plUp')]) { b.disabled = !PL.name; b.classList.toggle('primary', !!PL.name); }
+  for (const b of [$('#plGo'), $('#plUp')]) { b.disabled = !PL.name; b.classList.toggle('primary', !!PL.name && (b.id === 'plGo' || PL.saved !== JSON.stringify(PL.files))); }
 }
 function inPlay() { return !!(PLAY && S.doc && S.hashKey === PLAY.files[PLAY.i]); }
 async function playAt(i, keep) {
@@ -2659,7 +2668,7 @@ $('#plUp').onclick = async () => {
     }
     Object.defineProperty(data, PL.name, { value: PL.files, enumerable: true, writable: true, configurable: true });
     await writePls(data, sha, 'Playlist ' + PL.name);
-    FAV.length = 0; $('#hPl').classList.remove('on'); $('#pl').hidden = true;
+    FAV.length = 0; PL.saved = JSON.stringify(PL.files); PL.isNew = false; renderPl();
     hideLoading(); renderList(); toast('Playlist enregistrée.', 3000);
   } catch (e) { hideLoading(); apiError(e); }
 };
